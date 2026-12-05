@@ -1,0 +1,35 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}Pedejas 7 dienas{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <h2>Pedejas 7 dienas</h2>
+  <p class="hint">Videji uzņemts: <b>{{ videji }} kcal</b> dienas &middot; merķis {{ profils.dienas_merkis }} kcal</p>
+
+  <div class="chart">
+    <div class="goal-line" style="bottom: {{ merka_linija }}%"><span>merķis</span></div>
+    {% for d in dienas %}
+      <a class="col" href="/?d={{ d.diena|date:'Y-m-d' }}" title="{{ d.uznemts }} kcal">
+        <div class="val">{{ d.uznemts }}</div>
+        <div class="column {% if d.virs_merka %}over{% endif %}" data-height="{{ d.augstums }}"></div>
+        <div class="day">{{ d.diena|date:"d.m" }}</div>
+      </a>
+    {% endfor %}
+  </div>
+
+  <table class="table">
+    <thead><tr><th>Datums</th><th>Uzņemts</th><th>Sadedzinats</th><th>Bilance</th></tr></thead>
+    <tbody>
+      {% for d in dienas %}
+      <tr>
+        <td><a href="/?d={{ d.diena|date:'Y-m-d' }}">{{ d.diena|date:"d.m.Y" }}</a></td>
+        <td>{{ d.uznemts }} kcal</td>
+        <td>{{ d.sadedzinats }} kcal</td>
+        <td class="{% if d.virs_merka %}bad{% else %}good{% endif %}">{{ d.bilance }} kcal</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

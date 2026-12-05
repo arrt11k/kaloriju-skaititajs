@@ -1,0 +1,127 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<section class="day-nav">
+  <a class="arrow" href="?d={{ vakar|date:'Y-m-d' }}" title="Iepriekšeja diena">&larr;</a>
+  <form method="get" class="date-pick">
+    <input type="date" name="d" value="{{ diena|date:'Y-m-d' }}" onchange="this.form.submit()">
+  </form>
+  <a class="arrow" href="?d={{ rit|date:'Y-m-d' }}" title="Nakama diena">&rarr;</a>
+  {% if not ir_sodiena %}<a class="today-link" href="/">uz šodienu</a>{% endif %}
+</section>
+
+<section class="cards">
+  <div class="card">
+    <div class="label">Dienas merķis</div>
+    <div class="num" data-count="{{ profils.dienas_merkis }}">{{ profils.dienas_merkis }}</div>
+    <div class="unit">kcal</div>
+  </div>
+  <div class="card eaten">
+    <div class="label">Uzņemts</div>
+    <div class="num" data-count="{{ uznemts }}">{{ uznemts }}</div>
+    <div class="unit">kcal</div>
+  </div>
+  <div class="card burned">
+    <div class="label">Sadedzinats</div>
+    <div class="num" data-count="{{ sadedzinats }}">{{ sadedzinats }}</div>
+    <div class="unit">kcal</div>
+  </div>
+  <div class="card {% if atlicis < 0 %}over{% else %}left{% endif %}">
+    <div class="label">{% if atlicis < 0 %}Parsniegts par{% else %}Vel atlicis{% endif %}</div>
+    <div class="num" data-count="{{ atlicis|stringformat:'d'|cut:'-' }}">{{ atlicis|stringformat:'d'|cut:'-' }}</div>
+    <div class="unit">kcal</div>
+  </div>
+</section>
+
+<div class="progress" title="{{ procenti }}% no dienas merķa">
+  <div class="bar {% if atlicis < 0 %}over{% endif %}" data-width="{{ procenti }}"></div>
+  <span class="pct">{{ procenti }}%</span>
+</div>
+
+<section class="grid">
+  <div class="panel">
+    <h2>Edieni</h2>
+    <form method="post" action="{% url 'pievienot_ediens' %}?d={{ diena|date:'Y-m-d' }}" class="add-form" id="food-form">
+      {% csrf_token %}
+      <div class="row">
+        <label>{{ ediens_form.edienreize.label }}{{ ediens_form.edienreize }}</label>
+        <label class="grow">{{ ediens_form.produkts.label }}{{ ediens_form.produkts }}</label>
+        <label class="small">{{ ediens_form.grami.label }}{{ ediens_form.grami }}</label>
+      </div>
+      <div class="row between">
+        <span class="preview" id="food-preview">Izvelies produktu un daudzumu</span>
+        <button type="submit">Pievienot</button>
+      </div>
+    </form>
+
+    {% for g in grupas %}
+      <div class="meal">
+        <div class="meal-head"><span>{{ g.nosaukums }}</span><span>{{ g.kcal }} kcal</span></div>
+        {% for e in g.ieraksti %}
+          <div class="entry">
+            <span>{{ e.produkts.nosaukums }} <small>{{ e.grami }} g</small></span>
+            <span class="right">{{ e.kcal }} kcal
+              <form method="post" action="{% url 'dzest_ediens' e.pk %}" class="del">{% csrf_token %}<button title="Dzest">&times;</button></form>
+            </span>
+          </div>
+        {% empty %}
+          <div class="entry empty">nav ierakstu</div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <details class="extra">
+      <summary>+ Pievienot jaunu produktu</summary>
+      <form method="post" action="{% url 'pievienot_produkts' %}?d={{ diena|date:'Y-m-d' }}" class="row">
+        {% csrf_token %}
+        <label class="grow">{{ produkts_form.nosaukums.label }}{{ produkts_form.nosaukums }}</label>
+        <label class="small">{{ produkts_form.kcal_100g.label }}{{ produkts_form.kcal_100g }}</label>
+        <button type="submit">Saglabat</button>
+      </form>
+    </details>
+  </div>
+
+  <div class="panel">
+    <h2>Aktivitates</h2>
+    <form method="post" action="{% url 'pievienot_aktivitate' %}?d={{ diena|date:'Y-m-d' }}" class="add-form" id="act-form">
+      {% csrf_token %}
+      <div class="row">
+        <label class="grow">{{ aktivitate_form.veids.label }}{{ aktivitate_form.veids }}</label>
+        <label class="small">{{ aktivitate_form.minutes.label }}{{ aktivitate_form.minutes }}</label>
+      </div>
+      <div class="row between">
+        <span class="preview" id="act-preview">Izvelies aktivitati un laiku</span>
+        <button type="submit">Pievienot</button>
+      </div>
+    </form>
+
+    <div class="meal">
+      {% for a in aktivitates %}
+        <div class="entry">
+          <span>{{ a.get_veids_display }} <small>{{ a.minutes }} min</small></span>
+          <span class="right burn">&minus;{{ a.kcal }} kcal
+            <form method="post" action="{% url 'dzest_aktivitate' a.pk %}" class="del">{% csrf_token %}<button title="Dzest">&times;</button></form>
+          </span>
+        </div>
+      {% empty %}
+        <div class="entry empty">šodien vel nav aktivitašu</div>
+      {% endfor %}
+    </div>
+
+    <details class="extra">
+      <summary>Iestatijumi (svars {{ profils.svars }} kg)</summary>
+      <form method="post" action="{% url 'saglabat_profils' %}?d={{ diena|date:'Y-m-d' }}" class="row">
+        {% csrf_token %}
+        <label class="small">Svars (kg){{ profils_form.svars }}</label>
+        <label class="small">Merķis (kcal){{ profils_form.dienas_merkis }}</label>
+        <button type="submit">Saglabat</button>
+      </form>
+      <p class="hint">Sadedzinatas kalorijas = MET &times; svars &times; stundas</p>
+    </details>
+  </div>
+</section>
+
+{{ produkti_kcal|json_script:"produkti-data" }}
+{{ met|json_script:"met-data" }}
+{{ profils.svars|json_script:"svars-data" }}
+{% endblock %}
