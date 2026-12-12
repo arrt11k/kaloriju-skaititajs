@@ -1,0 +1,51 @@
+"""
+python manage.py sagatavot
+
+Sagatavo MongoDB (indeksi, produktu katalogs) un izveido administratora kontu
+no vides mainīgajiem DJANGO_SUPERUSER_USERNAME un DJANGO_SUPERUSER_PASSWORD.
+"""
+import os
+
+from django.contrib.auth.models import User
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+
+from tracker.mongo import get_db, izveidot_indeksus
+from tracker.produkti_sakuma import PRODUKTI
+
+
+class Command(BaseCommand):
+    help = "Sagatavo MongoDB datubāzi un administratora kontu"
+
+    def handle(self, *args, **options):
+        db = get_db()
+        db.command("ping")
+        self.stdout.write(f"MongoDB pieslēgums: OK (datubāze '{db.name}')")
+
+        izveidot_indeksus(db)
+        self.stdout.write("Indeksi izveidoti")
+
+        if db.produkti.count_documents({}) == 0:
+            db.produkti.insert_many([
+                {
+                    "nosaukums": n, "nosaukums_mazie": n.lower(), "kategorija": kat, "kcal_100g": kcal,
+                    "olbaltumvielas": o, "tauki": t, "oglhidrati": og, "izveidots": timezone.now(),
+                }
+                for n, kat, kcal, o, t, og in PRODUKTI
+            ])
+            self.stdout.write(f"Produktu katalogā ievietoti {len(PRODUKTI)} produkti")
+        else:
+            self.stdout.write("Produktu katalogs jau ir aizpildīts")
+
+        vards = os.getenv("DJANGO_SUPERUSER_USERNAME")
+        parole = os.getenv("DJANGO_SUPERUSER_PASSWORD")
+        if vards and parole:
+            if User.objects.filter(username=vards).exists():
+                self.stdout.write(f"Administrators '{vards}' jau eksistē")
+            else:
+                User.objects.create_superuser(vards, os.getenv("DJANGO_SUPERUSER_EMAIL", ""), parole)
+                self.stdout.write(f"Izveidots administrators '{vards}'")
+        else:
+            self.stdout.write("Administratora dati .env failā nav norādīti - izlaists")
+
+        self.stdout.write(self.style.SUCCESS("Gatavs"))
