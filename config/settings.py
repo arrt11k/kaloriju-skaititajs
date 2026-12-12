@@ -7,6 +7,7 @@ tās tiek nolasītas no vides mainīgajiem vai faila .env (skat. .env.example).
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,8 +18,16 @@ def env_bool(name, default=False):
     return os.getenv(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
 
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-tikai-lokalai-izstradei-nomainit")
-DEBUG = env_bool("DJANGO_DEBUG", True)
+DEBUG = env_bool("DJANGO_DEBUG", False)
+
+# Slepeno atslēgu obligāti nolasa no vides. Lokālai izstrādei (DEBUG=True) ir
+# atļauta pagaidu atslēga, bet produkcijā tā ir jānorāda, citādi palaišana tiek pārtraukta.
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "dev-tikai-lokalai-izstradei-nomainit"
+    else:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY nav norādīts vides mainīgajos (.env)")
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
 
 INSTALLED_APPS = [
