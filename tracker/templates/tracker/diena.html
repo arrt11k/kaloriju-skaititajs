@@ -91,6 +91,30 @@
 
   <section class="edienreizes" data-edienreizes></section>
 
+  <section class="kartite kaitigie" data-kaitigie>
+    <h2>Kaitīgie ieradumi</h2>
+    <div class="kaitigie__rinda">
+      <div>
+        <h3>Cigaretes</h3>
+        <p class="kaitigie__info" data-cig-info>Šodien nav izsmēķēta neviena cigarete.</p>
+      </div>
+      <div class="skaititajs" role="group" aria-label="Cigarešu skaits">
+        <button type="button" class="skaititajs__poga" data-cig="-1" aria-label="Mazāk">&minus;</button>
+        <strong data-cig-skaits>0</strong>
+        <button type="button" class="skaititajs__poga" data-cig="1" aria-label="Vairāk">+</button>
+      </div>
+    </div>
+    <div class="kaitigie__rinda">
+      <div>
+        <h3>Alkohols</h3>
+        <p class="kaitigie__info" data-alk-info>Alkoholiskos dzērienus pievieno kā ēdienu (kategorija „Alkohols”, daudzums ml).</p>
+      </div>
+      <div class="kaitigie__vertiba"><strong data-alk-vienibas>0</strong><small>vienības</small></div>
+    </div>
+    <p class="kaitigie__piezime">1 alkohola vienība = 10 g etanola, 1 g etanola = 7 kcal. PVO: drošs alkohola daudzums neeksistē.
+      Viena cigarete vidēji saīsina dzīvi par ~20 minūtēm (UCL pētījums, 2024).</p>
+  </section>
+
   <section class="kartite">
     <h2>Aktivitātes</h2>
     <ul class="ierakstu-saraksts" data-aktivitasu-saraksts></ul>

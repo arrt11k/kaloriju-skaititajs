@@ -34,6 +34,16 @@
     saskaitit($('[data-skaitlis="merki"]'), merki);
     $("[data-merku-teksts]").textContent = "no " + arDatiem.length + " dienām ar ierakstiem";
 
+    // Kaitīgie ieradumi
+    const k = s.kaitigie;
+    const uznemtsKopa = s.dienas.reduce((a, d) => a + d.uznemts, 0);
+    saskaitit($('[data-k="cigaretes"]'), k.cigaretes);
+    $('[data-k-teksts="cigaretes"]').textContent = "vidēji " + (k.cigaretes / s.dienas.length).toLocaleString("lv-LV", { maximumFractionDigits: 1 }) + " dienā";
+    $('[data-k="stundas"]').textContent = (k.dzives_minutes / 60).toLocaleString("lv-LV", { maximumFractionDigits: 1 });
+    $('[data-k="vienibas"]').textContent = k.alkohola_vienibas.toLocaleString("lv-LV");
+    saskaitit($('[data-k="kcal"]'), k.alkohola_kcal);
+    $('[data-k-teksts="kcal"]').textContent = (uznemtsKopa ? Math.round((k.alkohola_kcal / uznemtsKopa) * 100) : 0) + " % no uzņemtā · ≈ " + k.tauku_g + " g tauku";
+
     // Stabiņu diagramma
     const max = Math.max(s.merkis * 1.25, ...s.dienas.map((d) => d.uznemts));
     const stabini = $("[data-stabini]");
@@ -86,7 +96,7 @@
     const st = e.target.closest(".stabins");
     if (!st) return;
     const d = JSON.parse(st.dataset.info);
-    padoms.innerHTML = `<strong>${datums(d.datums)}</strong><br>Uzņemts: ${d.uznemts} kcal<br>Sadedzināts: ${d.sadedzinats} kcal<br>Ūdens: ${d.udens} glāzes`;
+    padoms.innerHTML = `<strong>${datums(d.datums)}</strong><br>Uzņemts: ${d.uznemts} kcal<br>Sadedzināts: ${d.sadedzinats} kcal<br>Ūdens: ${d.udens} glāzes${d.cigaretes ? "<br>Cigaretes: " + d.cigaretes : ""}${d.alkohola_vienibas ? "<br>Alkohols: " + d.alkohola_vienibas + " vien." : ""}`;
     const r = st.getBoundingClientRect();
     const v = $("[data-diagramma]").getBoundingClientRect();
     padoms.style.left = r.left - v.left + r.width / 2 + "px";

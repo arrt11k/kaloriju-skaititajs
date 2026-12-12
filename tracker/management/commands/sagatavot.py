@@ -11,7 +11,9 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from tracker.mongo import get_db, izveidot_indeksus
-from tracker.produkti_sakuma import PRODUKTI, SKIDRUMI, vieniba
+from pymongo import UpdateOne
+
+from tracker.produkti_sakuma import ALKOHOLA_PROC, PRODUKTI, SKIDRUMI, bez_diakritikas, vieniba
 
 
 class Command(BaseCommand):
@@ -30,8 +32,8 @@ class Command(BaseCommand):
         esosie = set(db.produkti.distinct("nosaukums_mazie"))
         jauni = [
             {
-                "nosaukums": n, "nosaukums_mazie": n.lower(), "kategorija": kat, "kcal_100g": kcal,
-                "olbaltumvielas": o, "tauki": t, "oglhidrati": og, "vieniba": vieniba(n), "izveidots": timezone.now(),
+                "nosaukums": n, "nosaukums_mazie": n.lower(), "nosaukums_bez": bez_diakritikas(n), "kategorija": kat, "kcal_100g": kcal,
+                "olbaltumvielas": o, "tauki": t, "oglhidrati": og, "vieniba": vieniba(n), "alkohols_proc": ALKOHOLA_PROC.get(n, 0), "izveidots": timezone.now(),
             }
             for n, kat, kcal, o, t, og in PRODUKTI
             if n.lower() not in esosie
@@ -45,6 +47,15 @@ class Command(BaseCommand):
         # Mērvienības esošajiem produktiem: šķidrumiem ml, pārējiem g (ja vēl nav norādīta)
         db.produkti.update_many({"nosaukums": {"$in": sorted(SKIDRUMI)}, "vieniba": {"$ne": "ml"}}, {"$set": {"vieniba": "ml"}})
         db.produkti.update_many({"vieniba": {"$exists": False}}, {"$set": {"vieniba": "g"}})
+
+        # Meklēšanas lauks bez garumzīmēm produktiem, kam tā vēl nav
+        trukst = [
+            UpdateOne({"_id": p["_id"]}, {"$set": {"nosaukums_bez": bez_diakritikas(p["nosaukums"])}})
+            for p in db.produkti.find({"nosaukums_bez": {"$exists": False}}, {"nosaukums": 1})
+        ]
+        if trukst:
+            db.produkti.bulk_write(trukst, ordered=False)
+            self.stdout.write(f"Meklēšanas lauks papildināts {len(trukst)} produktiem")
 
         vards = os.getenv("DJANGO_SUPERUSER_USERNAME")
         parole = os.getenv("DJANGO_SUPERUSER_PASSWORD")

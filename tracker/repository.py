@@ -16,7 +16,7 @@ from bson.errors import InvalidId
 from django.utils import timezone
 
 from . import kalorijas as k
-from .produkti_sakuma import vieniba
+from .produkti_sakuma import ALKOHOLA_PROC, bez_diakritikas, vieniba
 from .mongo import get_db
 
 NOKLUSETAIS_PROFILS = {"svars": 75, "augums": 175, "vecums": 30, "dzimums": "v", "limenis": "viegla", "dienas_merkis": 2200, "udens_merkis": 8}
@@ -41,17 +41,44 @@ def produkts_json(p):
         "tauki": p.get("tauki", 0),
         "oglhidrati": p.get("oglhidrati", 0),
         "vieniba": p.get("vieniba") or vieniba(p["nosaukums"]),
+        "alkohols_proc": p.get("alkohols_proc") or ALKOHOLA_PROC.get(p["nosaukums"], 0),
+        "zimols": p.get("zimols", ""),
+        "svitrkods": p.get("svitrkods", ""),
     }
 
 
-def meklet_produktus(vaicajums="", kategorija="", limits=200):
+def _produktu_filtrs(vaicajums="", kategorija=""):
     filtrs = {}
     if vaicajums:
-        filtrs["nosaukums_mazie"] = {"$regex": re.escape(vaicajums.lower())}
+        # Meklē gan ar garumzīmēm, gan bez tām ("karums" atrod "Kārums")
+        filtrs["$or"] = [
+            {"nosaukums_mazie": {"$regex": re.escape(vaicajums.lower())}},
+            {"nosaukums_bez": {"$regex": re.escape(bez_diakritikas(vaicajums))}},
+        ]
+        if vaicajums.isdigit() and len(vaicajums) >= 8:
+            filtrs["$or"].append({"svitrkods": vaicajums})
     if kategorija:
         filtrs["kategorija"] = kategorija
-    kursors = get_db().produkti.find(filtrs).sort("nosaukums", 1).limit(limits)
+    return filtrs
+
+
+def meklet_produktus(vaicajums="", kategorija="", limits=200):
+    kursors = get_db().produkti.find(_produktu_filtrs(vaicajums, kategorija)).sort("nosaukums", 1).limit(limits)
     return [produkts_json(p) for p in kursors]
+
+
+KATALOGA_KARTOSANA = {"nosaukums", "kcal_100g", "olbaltumvielas", "tauki", "oglhidrati"}
+
+
+def katalogs(vaicajums="", kategorija="", kartot="nosaukums", virziens=1, lapa=1, izmers=50):
+    """Produktu katalogs pa lapām - ar tūkstošiem produktu viss saraksts netiek sūtīts uz pārlūku."""
+    filtrs = _produktu_filtrs(vaicajums, kategorija)
+    kartot = kartot if kartot in KATALOGA_KARTOSANA else "nosaukums"
+    virziens = -1 if virziens == -1 else 1
+    db = get_db()
+    kopa = db.produkti.count_documents(filtrs)
+    kursors = db.produkti.find(filtrs).sort([(kartot, virziens), ("_id", 1)]).skip((lapa - 1) * izmers).limit(izmers)
+    return {"kopa": kopa, "lapa": lapa, "izmers": izmers, "produkti": [produkts_json(p) for p in kursors]}
 
 
 def kategorijas():
@@ -64,7 +91,8 @@ def atrast_produktu(produkts_id):
 
 
 def pievienot_produktu(dati):
-    doc = {**dati, "nosaukums_mazie": dati["nosaukums"].lower(), "izveidots": timezone.now()}
+    doc = {**dati, "nosaukums_mazie": dati["nosaukums"].lower(), "nosaukums_bez": bez_diakritikas(dati["nosaukums"]),
+           "izveidots": timezone.now()}
     rezultats = get_db().produkti.insert_one(doc)
     doc["_id"] = rezultats.inserted_id
     return produkts_json(doc)
@@ -116,11 +144,13 @@ def iegut_dienu(lietotajs, datums):
         "aktivitates": [_aktivitate_json(a) for a in aktivitates],
         "udens": doc.get("udens", 0),
         "udens_merkis": profils["udens_merkis"],
+        "kaitigie": k.kaitigo_kopsavilkums(doc.get("cigaretes", 0), sum(e.get("etanols_g", 0) for e in edieni)),
     }
 
 
 def _ediens_json(e):
-    return {key: e.get(key) for key in ("id", "edienreize", "nosaukums", "grami", "kcal")} | {"vieniba": e.get("vieniba", "g")}
+    return {key: e.get(key) for key in ("id", "edienreize", "nosaukums", "grami", "kcal")} | {
+        "vieniba": e.get("vieniba", "g"), "etanols_g": e.get("etanols_g", 0)}
 
 
 def _aktivitate_json(a):
@@ -149,6 +179,9 @@ def pievienot_edienu(lietotajs, datums, produkts, grami, edienreize):
         "oglhidrati": k.makro_no_gramiem(produkts.get("oglhidrati", 0), grami),
         "pievienots": timezone.now(),
     }
+    alkohols = produkts.get("alkohols_proc") or ALKOHOLA_PROC.get(produkts["nosaukums"], 0)
+    if alkohols:
+        ieraksts["etanols_g"] = k.etanols_gramos(grami, alkohols)
     _pievienot_masivam(lietotajs, datums, "edieni", ieraksts)
     return ieraksts
 
@@ -172,6 +205,14 @@ def dzest_no_masiva(lietotajs, datums, lauks, ieraksta_id):
         {"$pull": {lauks: {"id": ieraksta_id}}},
     )
     return rez.modified_count == 1
+
+
+def iestatit_cigaretes(lietotajs, datums, skaits):
+    get_db().dienas.update_one(
+        {"lietotajs": lietotajs, "datums": datums},
+        {"$set": {"cigaretes": skaits}, "$setOnInsert": {"edieni": [], "aktivitates": [], "udens": 0}},
+        upsert=True,
+    )
 
 
 def iestatit_udeni(lietotajs, datums, glazes):
@@ -200,6 +241,8 @@ def statistika(lietotajs, dienu_skaits, lidz=None):
                 "uznemts": {"$sum": "$edieni.kcal"},
                 "sadedzinats": {"$sum": "$aktivitates.kcal"},
                 "udens": {"$ifNull": ["$udens", 0]},
+                "cigaretes": {"$ifNull": ["$cigaretes", 0]},
+                "etanols_g": {"$sum": "$edieni.etanols_g"},
             }},
         ])
     }
@@ -232,6 +275,8 @@ def statistika(lietotajs, dienu_skaits, lidz=None):
             "uznemts": ieraksts.get("uznemts", 0),
             "sadedzinats": ieraksts.get("sadedzinats", 0),
             "udens": ieraksts.get("udens", 0),
+            "cigaretes": ieraksts.get("cigaretes", 0),
+            "alkohola_vienibas": round(ieraksts.get("etanols_g", 0) / k.ALKOHOLA_VIENIBA_G, 1),
         })
     aktivas = [r for r in rindas if r["uznemts"] > 0]
     return {
@@ -240,6 +285,10 @@ def statistika(lietotajs, dienu_skaits, lidz=None):
         "merkis": iegut_profilu(lietotajs)["dienas_merkis"],
         "udens_merkis": iegut_profilu(lietotajs)["udens_merkis"],
         "dienas": rindas,
+        "kaitigie": k.kaitigo_kopsavilkums(
+            sum(d.get("cigaretes", 0) for d in dienas.values()),
+            sum(d.get("etanols_g", 0) for d in dienas.values()),
+        ),
         "videji_uznemts": round(sum(r["uznemts"] for r in aktivas) / len(aktivas)) if aktivas else 0,
         "kopa_sadedzinats": sum(r["sadedzinats"] for r in rindas),
         "top_produkti": [{"nosaukums": t["_id"], "kcal": t["kcal"], "reizes": t["reizes"]} for t in top],

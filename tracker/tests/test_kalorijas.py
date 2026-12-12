@@ -22,3 +22,12 @@ class AprekinuTesti(SimpleTestCase):
         # Robežas: ne mazāk par 4 un ne vairāk par 16 glāzēm
         self.assertEqual(k.ieteicamais_udens(30, "maza"), 4)
         self.assertEqual(k.ieteicamais_udens(200, "augsta"), 16)
+
+    def test_alkohols_un_cigaretes(self):
+        # 500 ml alus 5%: 500 * 0,05 * 0,789 = 19,7 g etanola = 2 vienības, 138 kcal
+        g = k.etanols_gramos(500, 5)
+        self.assertEqual(g, 19.7)
+        kops = k.kaitigo_kopsavilkums(3, g)
+        self.assertEqual(kops["alkohola_vienibas"], 2.0)
+        self.assertEqual(kops["alkohola_kcal"], 138)
+        self.assertEqual(kops["dzives_minutes"], 60)

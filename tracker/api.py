@@ -14,6 +14,7 @@ from . import kalorijas as k
 from . import repository as repo
 from .serializers import (
     AktivitateSerializer,
+    CigaresuSerializer,
     EdiensSerializer,
     ProduktsSerializer,
     ProfilsSerializer,
@@ -75,7 +76,7 @@ class ProduktuSaraksts(APIView):
     def get(self, request):
         q = request.query_params.get("q", "").strip()
         kategorija = request.query_params.get("kategorija", "").strip()
-        limits = 15 if q else 500
+        limits = 20 if q else 200
         return Response(repo.meklet_produktus(q, kategorija, limits))
 
     def post(self, request):
@@ -174,6 +175,39 @@ class DienasUdens(APIView):
         s.is_valid(raise_exception=True)
         repo.iestatit_udeni(request.user.id, d, s.validated_data["glazes"])
         return Response(repo.iegut_dienu(request.user.id, d))
+
+
+class DienasCigaretes(APIView):
+    view_name = "Dienas cigaretes"
+
+    def put(self, request, datums):
+        d, kluda = _datums_vai_404(datums)
+        if kluda:
+            return kluda
+        s = CigaresuSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        repo.iestatit_cigaretes(request.user.id, d, s.validated_data["skaits"])
+        return Response(repo.iegut_dienu(request.user.id, d))
+
+
+class Katalogs(APIView):
+    """Produktu katalogs pa lapām: ?q=&kategorija=&kartot=&virziens=1|-1&lapa=1"""
+
+    view_name = "Produktu katalogs"
+
+    def get(self, request):
+        p = request.query_params
+
+        def skaitlis(nosaukums, noklusejums):
+            try:
+                return int(p.get(nosaukums, noklusejums))
+            except ValueError:
+                return noklusejums
+
+        return Response(repo.katalogs(
+            p.get("q", "").strip()[:80], p.get("kategorija", "").strip()[:40], p.get("kartot", "nosaukums"),
+            skaitlis("virziens", 1), max(1, skaitlis("lapa", 1)),
+        ))
 
 
 class Statistika(APIView):

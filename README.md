@@ -41,6 +41,24 @@ Lietotne: http://127.0.0.1:8000/ · Administrēšana: http://127.0.0.1:8000/admi
 
 Demonstrācijas dati (14 dienas) lietotājam: `python manage.py demo_dati admin`
 
+## Produktu imports (Open Food Facts)
+
+Latvijas veikalos (Rimi, Maxima, Lidl, Mego u. c.) nopērkamo produktu uzturvērtību var importēt no atvērtās datubāzes
+[Open Food Facts](https://world.openfoodfacts.org) (licence ODbL). Veikaliem pašiem publiska API nav.
+
+```bash
+python manage.py importet_produktus --valsts latvia   # Windows: produktu_imports.bat
+```
+
+Produkti tiek identificēti pēc svītrkoda, tāpēc atkārtota palaišana atjaunina datus, nevis veido dublikātus.
+Produkti bez nosaukuma vai kalorijām tiek izlaisti. Katalogā var meklēt arī pēc svītrkoda un bez garumzīmēm.
+
+## Kaitīgie ieradumi
+
+Dienas skatā var atzīmēt izsmēķētās cigaretes, bet alkoholiskos dzērienus pievieno kā ēdienu (ml).
+Lietotne aprēķina alkohola vienības (1 vienība = 10 g etanola), kalorijas no alkohola (7 kcal/g) un
+aptuveno zaudēto dzīves laiku (~20 min uz cigareti, UCL pētījums, 2024). Statistikā redzamas perioda kopsummas.
+
 ## Publicēšana (Vercel)
 
 Lietotne ir sagatavota publicēšanai Vercel platformā (Django tiek atpazīts automātiski pēc `manage.py`, statiskos failus Vercel savāc ar `collectstatic`).

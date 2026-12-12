@@ -37,6 +37,33 @@ def ieteicamais_udens(svars, limenis="viegla"):
     return max(4, min(16, round(ml / GLAZES_ML)))
 
 
+# Kaitīgie ieradumi.
+# Alkohols: etanola blīvums 0,789 g/ml, 1 g etanola = 7 kcal, standarta alkohola vienība = 10 g etanola.
+# Smēķēšana: viena cigarete vidēji saīsina dzīvi par ~20 minūtēm (UCL pētījums, Journal of Addiction, 2024).
+# 1 kg ķermeņa tauku atbilst ~7700 kcal.
+ETANOLA_BLIVUMS = 0.789
+KCAL_UZ_G_ETANOLA = 7
+ALKOHOLA_VIENIBA_G = 10
+MINUTES_UZ_CIGARETI = 20
+KCAL_UZ_KG_TAUKU = 7700
+
+
+def etanols_gramos(ml, alkohols_proc):
+    return round(ml * alkohols_proc / 100 * ETANOLA_BLIVUMS, 1)
+
+
+def kaitigo_kopsavilkums(cigaretes, etanols_g):
+    kcal = round(etanols_g * KCAL_UZ_G_ETANOLA)
+    return {
+        "cigaretes": cigaretes,
+        "dzives_minutes": cigaretes * MINUTES_UZ_CIGARETI,
+        "etanols_g": round(etanols_g, 1),
+        "alkohola_vienibas": round(etanols_g / ALKOHOLA_VIENIBA_G, 1),
+        "alkohola_kcal": kcal,
+        "tauku_g": round(kcal / KCAL_UZ_KG_TAUKU * 1000),
+    }
+
+
 def kcal_no_gramiem(kcal_100g, grami):
     """Kalorijas konkrētam daudzumam: kcal uz 100 g * grami / 100."""
     return round(kcal_100g * grami / 100)

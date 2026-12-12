@@ -94,6 +94,7 @@
     atveidotEdienreizes(d.edienreizes);
     atveidotAktivitates(d.aktivitates);
     udensMerkis = d.udens_merkis || 8;
+    atveidotKaitigos(d.kaitigie);
     atveidotUdeni(d.udens);
   }
 
@@ -148,6 +149,32 @@
     plus.addEventListener("click", () => mainitUdeni(Math.min(glazes + 1, 20)));
     if (glazes >= udensMerkis && glazes < 20) konteiners.appendChild(plus);
   }
+
+  function atveidotKaitigos(k) {
+    if (!k) return;
+    $("[data-cig-skaits]").textContent = k.cigaretes;
+    $("[data-cig-info]").textContent = k.cigaretes
+      ? "≈ " + k.dzives_minutes + " min dzīves šodien (" + (k.dzives_minutes / 60).toLocaleString("lv-LV", { maximumFractionDigits: 1 }) + " h)"
+      : "Šodien nav izsmēķēta neviena cigarete.";
+    $("[data-cig-info]").classList.toggle("bridinajums", k.cigaretes > 0);
+    $("[data-alk-vienibas]").textContent = k.alkohola_vienibas.toLocaleString("lv-LV");
+    $("[data-alk-info]").textContent = k.etanols_g
+      ? k.etanols_g.toLocaleString("lv-LV") + " g etanola · " + k.alkohola_kcal + " kcal (≈ " + k.tauku_g + " g tauku ekvivalents)"
+      : "Alkoholiskos dzērienus pievieno kā ēdienu (kategorija „Alkohols”, daudzums ml).";
+    $("[data-alk-info]").classList.toggle("bridinajums", k.etanols_g > 0);
+  }
+
+  lapa.querySelectorAll("[data-cig]").forEach((poga) =>
+    poga.addEventListener("click", async () => {
+      const skaits = Math.max(0, Math.min(100, (dienasDati?.kaitigie?.cigaretes || 0) + Number(poga.dataset.cig)));
+      try {
+        dienasDati = await api("PUT", "/api/dienas/" + datums + "/cigaretes/", { skaits });
+        atveidotKaitigos(dienasDati.kaitigie);
+      } catch (e) {
+        pazinot(e.message, "error");
+      }
+    })
+  );
 
   async function mainitUdeni(glazes) {
     atveidotUdeni(glazes); // optimistiska atjaunošana

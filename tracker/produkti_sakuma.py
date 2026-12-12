@@ -118,6 +118,14 @@ PRODUKTI = [
     ("Biezpiena plācenīši (saldēti)", "Pusfabrikāti", 220, 15.0, 9.0, 20.0),
     ("Saldēts dārzeņu maisījums", "Pusfabrikāti", 45, 2.5, 0.3, 8.0),
     ("Lazanja (gatava)", "Pusfabrikāti", 135, 8.0, 5.5, 13.0),
+    # Alkohols (uzturvērtība uz 100 ml)
+    ("Alus gaišais 5%", "Alkohols", 43, 0.5, 0.0, 3.6),
+    ("Sidrs 4,5%", "Alkohols", 49, 0.0, 0.0, 5.9),
+    ("Sarkanvīns 13%", "Alkohols", 85, 0.1, 0.0, 2.6),
+    ("Baltvīns 12%", "Alkohols", 82, 0.1, 0.0, 2.6),
+    ("Dzirkstošais vīns 11,5%", "Alkohols", 80, 0.2, 0.0, 1.5),
+    ("Degvīns 40%", "Alkohols", 231, 0.0, 0.0, 0.0),
+    ("Viskijs 40%", "Alkohols", 250, 0.0, 0.0, 0.1),
 ]
 
 # Šķidrie produkti tiek mērīti mililitros (uzturvērtība uz 100 ml), pārējie - gramos.
@@ -127,6 +135,19 @@ SKIDRUMI = {
     "Saulespuķu eļļa", "Olīveļļa",
 }
 
+# Alkoholisko dzērienu stiprums (tilpuma %)
+ALKOHOLA_PROC = {
+    "Alus gaišais 5%": 5.0, "Sidrs 4,5%": 4.5, "Sarkanvīns 13%": 13.0, "Baltvīns 12%": 12.0,
+    "Dzirkstošais vīns 11,5%": 11.5, "Degvīns 40%": 40.0, "Viskijs 40%": 40.0,
+}
+SKIDRUMI |= set(ALKOHOLA_PROC)
+
 
 def vieniba(nosaukums):
     return "ml" if nosaukums in SKIDRUMI else "g"
+
+
+def bez_diakritikas(teksts):
+    """Meklēšanai: "Kārums" -> "karums", lai varētu meklēt arī bez garumzīmēm."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", teksts.lower()) if unicodedata.category(c) != "Mn")

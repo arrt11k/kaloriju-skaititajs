@@ -12,6 +12,7 @@ class ProduktsSerializer(serializers.Serializer):
     tauki = serializers.FloatField(min_value=0, max_value=100, default=0)
     oglhidrati = serializers.FloatField(min_value=0, max_value=100, default=0)
     vieniba = serializers.ChoiceField(choices=["g", "ml"], default="g")
+    alkohols_proc = serializers.FloatField(min_value=0, max_value=96, default=0)
 
 
 class EdiensSerializer(serializers.Serializer):
@@ -27,6 +28,10 @@ class AktivitateSerializer(serializers.Serializer):
 
 class UdensSerializer(serializers.Serializer):
     glazes = serializers.IntegerField(min_value=0, max_value=20)
+
+
+class CigaresuSerializer(serializers.Serializer):
+    skaits = serializers.IntegerField(min_value=0, max_value=100)
 
 
 class ProfilsSerializer(serializers.Serializer):

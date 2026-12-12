@@ -646,3 +646,92 @@
     }
   }
 }
+
+// ---------- Kaitīgie ieradumi ----------
+
+.raditaji--4 {
+  grid-template-columns: repeat(4, 1fr);
+
+  @include lidz(telefons) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kaitigie {
+  border-left: 4px solid $oranza;
+
+  &__rinda {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: atstarpe(m);
+    padding: atstarpe(s) 0;
+
+    & + & {
+      border-top: 1px solid var(--robeza);
+    }
+
+    h3 {
+      margin: 0;
+    }
+  }
+
+  &__info {
+    margin: 0;
+    color: var(--teksts-2);
+
+    &.bridinajums {
+      color: $sarkana;
+    }
+  }
+
+  &__vertiba {
+    text-align: right;
+
+    strong {
+      display: block;
+      font-size: 1.6rem;
+    }
+  }
+
+  &__piezime {
+    margin-top: atstarpe(s);
+    font-size: 0.85rem;
+    color: var(--teksts-2);
+  }
+}
+
+.skaititajs {
+  display: flex;
+  align-items: center;
+  gap: atstarpe(s);
+
+  strong {
+    min-width: 2ch;
+    text-align: center;
+    font-size: 1.6rem;
+  }
+
+  &__poga {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--robeza);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      transform: scale(1.1);
+      border-color: $oranza;
+    }
+  }
+}
+
+.svitrkods {
+  display: block;
+  color: var(--teksts-2);
+  font-size: 0.75rem;
+}

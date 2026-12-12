@@ -115,6 +115,32 @@ class ApiTesti(TestCase):
         self.assertEqual((ediens["vieniba"], ediens["kcal"]), ("ml", 125))
 
 
+    def test_cigaretes_un_alkohols(self):
+        alus_id = str(self.db.produkti.insert_one({
+            "nosaukums": "Alus gaišais 5%", "nosaukums_mazie": "alus gaišais 5%", "kategorija": "Alkohols",
+            "kcal_100g": 43, "vieniba": "ml", "alkohols_proc": 5.0,
+        }).inserted_id)
+        self.klients.post(f"/api/dienas/{self.sodien}/edieni/",
+                          {"produkts_id": alus_id, "grami": 500, "edienreize": "vakarinas"}, format="json")
+        r = self.klients.put(f"/api/dienas/{self.sodien}/cigaretes/", {"skaits": 4}, format="json")
+        k = r.json()["kaitigie"]
+        self.assertEqual((k["cigaretes"], k["dzives_minutes"], k["alkohola_vienibas"]), (4, 80, 2.0))
+        st = self.klients.get("/api/statistika/?dienas=7").json()["kaitigie"]
+        self.assertEqual((st["cigaretes"], st["alkohola_kcal"]), (4, 138))
+        self.assertEqual(self.klients.put(f"/api/dienas/{self.sodien}/cigaretes/", {"skaits": -1}, format="json").status_code, 400)
+
+    def test_katalogs_pa_lapam_un_meklesana_bez_garumzimem(self):
+        self.db.produkti.insert_many([
+            {"nosaukums": f"Produkts {i:03d}", "nosaukums_mazie": f"produkts {i:03d}", "nosaukums_bez": f"produkts {i:03d}",
+             "kategorija": "Testi", "kcal_100g": i} for i in range(120)
+        ] + [{"nosaukums": "Biezpiena sieriņš (Kārums)", "nosaukums_mazie": "biezpiena sieriņš (kārums)",
+              "nosaukums_bez": "biezpiena sierins (karums)", "kategorija": "Saldumi", "kcal_100g": 394, "svitrkods": "4750050341405"}])
+        r = self.klients.get("/api/katalogs/?kategorija=Testi&lapa=3").json()
+        self.assertEqual((r["kopa"], len(r["produkti"])), (120, 20))
+        self.assertEqual(self.klients.get("/api/katalogs/?q=karums").json()["kopa"], 1)
+        self.assertEqual(self.klients.get("/api/produkti/?q=4750050341405").json()[0]["kcal_100g"], 394)
+
+
 @override_settings(MONGODB_DB=TESTU_DB)
 class LapuTesti(TestCase):
     def test_registracija_saglaba_svaru_un_udeni(self):
