@@ -1,0 +1,97 @@
+"""
+Produktu imports no Open Food Facts (https://world.openfoodfacts.org) - atvērtas produktu datubāzes,
+kurā ir arī Latvijas veikalos (Rimi, Maxima, Lidl, Mego u. c.) pārdotie produkti ar svītrkodiem.
+
+Dati ir pieejami ar Open Database License (ODbL). Šajā modulī ir tikai datu pārveidošana,
+lai to varētu pārbaudīt testos bez interneta; lejupielādi veic komanda importet_produktus.
+"""
+
+from .produkti_sakuma import bez_diakritikas
+
+OFF_SEARCH_URL = "https://world.openfoodfacts.org/api/v2/search"
+OFF_LAUKI = ",".join([
+    "code", "product_name", "product_name_lv", "product_name_en", "brands",
+    "categories_tags", "nutriments", "quantity", "product_quantity_unit", "stores",
+])
+
+# Open Food Facts kategoriju birkas -> mūsu kategorijas (pirmā atbilstība uzvar)
+KATEGORIJU_KARTE = [
+    (("en:alcoholic-beverages", "en:beers", "en:wines", "en:spirits", "en:ciders"), "Alkohols"),
+    (("en:beverages", "en:waters", "en:juices", "en:sodas", "en:teas", "en:coffees"), "Dzērieni"),
+    (("en:dairies", "en:milks", "en:cheeses", "en:yogurts", "en:eggs", "en:butters", "en:creams"), "Piena produkti un olas"),
+    (("en:meats", "en:sausages", "en:hams", "en:poultries", "en:fishes", "en:seafood", "en:fish-and-meat-and-eggs"), "Gaļa un zivis"),
+    (("en:breads", "en:crispbreads"), "Maize"),
+    (("en:cereals-and-potatoes", "en:cereals-and-their-products", "en:pastas", "en:rices", "en:breakfast-cereals", "en:legumes", "en:flours"), "Graudaugi"),
+    (("en:frozen-foods", "en:meals", "en:pizzas", "en:dumplings", "en:prepared-meals"), "Pusfabrikāti"),
+    (("en:vegetables", "en:vegetables-based-foods", "en:potatoes", "en:mushrooms"), "Dārzeņi"),
+    (("en:fruits", "en:fruits-based-foods", "en:berries", "en:dried-fruits"), "Augļi un ogas"),
+    (("en:nuts", "en:seeds", "en:nuts-and-their-products"), "Rieksti un sēklas"),
+    (("en:fats", "en:vegetable-oils", "en:sauces", "en:condiments", "en:mayonnaises", "en:ketchup"), "Eļļas un mērces"),
+    (("en:sweets", "en:snacks", "en:chocolates", "en:biscuits", "en:confectioneries", "en:desserts", "en:ice-creams", "en:sweet-snacks", "en:salty-snacks"), "Saldumi un uzkodas"),
+]
+NOKLUSETA_KATEGORIJA = "Veikalu produkti"
+
+
+def _skaitlis(vertiba):
+    try:
+        x = float(vertiba)
+    except (TypeError, ValueError):
+        return None
+    return x if x >= 0 else None
+
+
+def _kategorija(birkas):
+    birkas = set(birkas or [])
+    for atslegas, kategorija in KATEGORIJU_KARTE:
+        if birkas.intersection(atslegas):
+            return kategorija
+    return NOKLUSETA_KATEGORIJA
+
+
+def _vieniba(p):
+    if (p.get("product_quantity_unit") or "").lower() == "ml":
+        return "ml"
+    daudzums = (p.get("quantity") or "").lower().replace(" ", "")
+    return "ml" if daudzums.endswith(("ml", "cl", "l")) and not daudzums.endswith("gl") else "g"
+
+
+def parveidot(p):
+    """Open Food Facts produkts -> mūsu produkta dokuments, vai None, ja datu nepietiek."""
+    kods = str(p.get("code") or "").strip()
+    nosaukums = (p.get("product_name_lv") or p.get("product_name") or p.get("product_name_en") or "").strip()
+    n = p.get("nutriments") or {}
+    kcal = _skaitlis(n.get("energy-kcal_100g"))
+    if kcal is None and _skaitlis(n.get("energy_100g")) is not None:
+        kcal = _skaitlis(n.get("energy_100g")) / 4.184  # kJ -> kcal
+    if not kods.isdigit() or len(nosaukums) < 2 or kcal is None or kcal > 900:
+        return None
+
+    zimols = (p.get("brands") or "").split(",")[0].strip()
+    pilns = nosaukums if not zimols or zimols.lower() in nosaukums.lower() else f"{nosaukums} ({zimols})"
+    pilns = " ".join(pilns.split())[:80]
+
+    def makro(atslega):
+        x = _skaitlis(n.get(atslega))
+        return round(min(x, 100.0), 1) if x is not None else 0.0
+
+    kategorija = _kategorija(p.get("categories_tags"))
+    doc = {
+        "nosaukums": pilns,
+        "nosaukums_mazie": pilns.lower(),
+        "nosaukums_bez": bez_diakritikas(pilns),
+        "kategorija": kategorija,
+        "kcal_100g": int(round(kcal)),
+        "olbaltumvielas": makro("proteins_100g"),
+        "tauki": makro("fat_100g"),
+        "oglhidrati": makro("carbohydrates_100g"),
+        "vieniba": _vieniba(p),
+        "zimols": zimols,
+        "svitrkods": kods,
+        "avots": "openfoodfacts",
+    }
+    alkohols = _skaitlis(n.get("alcohol_100g"))
+    if alkohols:
+        doc["alkohols_proc"] = round(min(alkohols, 96.0), 1)
+        doc["kategorija"] = "Alkohols"
+        doc["vieniba"] = "ml"
+    return doc

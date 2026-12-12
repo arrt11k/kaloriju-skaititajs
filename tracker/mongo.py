@@ -18,4 +18,5 @@ def izveidot_indeksus(db=None):
     db.dienas.create_index([("lietotajs", ASCENDING), ("datums", ASCENDING)], unique=True)
     db.produkti.create_index([("nosaukums_mazie", ASCENDING)])
     db.produkti.create_index([("kategorija", ASCENDING)])
+    db.produkti.create_index([("svitrkods", ASCENDING)], unique=True, sparse=True)
     db.profili.create_index([("lietotajs", ASCENDING)], unique=True)
