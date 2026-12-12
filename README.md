@@ -1,29 +1,83 @@
-# Kaloriju skaititajs
+# Kaloriju skaitītājs
 
-Django timekļa lietotne kaloriju uzskaitei. Laboratorijas darbs Nr. 2, variants 3.
+Dinamiska tīmekļa lietotne uzņemto un sadedzināto kaloriju uzskaitei.
+Kursa darbs priekšmetā „Web programmēšana” (Transporta un sakaru institūts).
 
-## Ko var izdarit
+**Tehnoloģijas:** Python 3, Django 5, Django REST Framework, MongoDB (Atlas), SCSS (Sass), PostCSS (Autoprefixer, cssnano), JavaScript (Fetch API).
 
-- pievienot apestos produktus pa edienreizem (brokastis, pusdienas, vakariņas, uzkoda) - kalorijas tiek apreķinatas pec gramiem
-- pievienot aktivitates (soļošana, skriešana, riteņbraukšana, peldešana, speka treniņš) - sadedzinatas kalorijas apreķina pec formulas MET x svars x stundas
-- redzet dienas kopsavilkumu: merķis, uzņemts, sadedzinats, cik vel atlicis
-- parslegties starp dienam un skatit pedejo 7 dienu grafiku
-- pievienot savus produktus un mainit svaru / dienas merķi
+## Iespējas
 
-Dinamiskie elementi (JavaScript): skaitļi "saskaitas" lapas ieladešanas laika, progresa josla un grafika stabiņi izaug, kalorijas tiek paraditas jau rakstot forma (pirms saglabašanas), paziņojumi pazud pec dažam sekundem.
+- reģistrācija un pieslēgšanās, katram lietotājam savi dati;
+- ēdienu pievienošana pa ēdienreizēm ar produktu meklēšanu (automātiskā papildināšana);
+- aktivitāšu pievienošana, sadedzinātās kalorijas pēc formulas MET × svars × stundas;
+- dienas kopsavilkums: mērķis, uzņemts, sadedzināts, atlicis, makroelementi, ūdens;
+- statistika par 7 / 14 / 30 dienām (MongoDB agregācijas);
+- produktu katalogs ar filtrēšanu un kārtošanu, administrators var pievienot un dzēst produktus;
+- profils ar ieteicamā kaloriju mērķa aprēķinu (Mifflina–Sent Žeora formula);
+- gaišā un tumšā tēma, adaptīvs dizains telefoniem.
 
-## Palaišana
+## Uzstādīšana
 
-```
+Nepieciešams: Python 3.11+, MongoDB (Atlas klasteris vai lokāls serveris). Node.js nepieciešams tikai stilu pārkompilēšanai.
+
+```bash
 pip install -r requirements.txt
+copy .env.example .env        # Linux/macOS: cp .env.example .env
+# .env failā ierakstiet MONGODB_URI un administratora paroli
 python manage.py migrate
+python manage.py sagatavot    # indeksi, produktu katalogs, administratora konts
 python manage.py runserver
 ```
 
-Pec tam atvert http://127.0.0.1:8000/
+Lietotne: http://127.0.0.1:8000/ · Administrēšana: http://127.0.0.1:8000/admin/ · API: http://127.0.0.1:8000/api/
 
-Testi: `python manage.py test tracker`
+Demonstrācijas dati (14 dienas) lietotājam: `python manage.py demo_dati admin`
 
-## Tehnoloģijas
+## Stilu kompilēšana
 
-Python, Django, SQLite, HTML, CSS, JavaScript
+Stili tiek rakstīti SCSS valodā mapē `assets/scss/`. Kompilētais fails `tracker/static/tracker/css/main.css` jau ir iekļauts repozitorijā.
+
+```bash
+npm install
+npm run build:css    # Sass -> build/main.css -> PostCSS (Autoprefixer + cssnano) -> main.css
+npm run watch:css    # automātiska kompilēšana izstrādes laikā
+```
+
+## REST API
+
+| Metode | URL | Apraksts |
+|---|---|---|
+| GET | `/api/produkti/?q=&kategorija=` | produktu meklēšana |
+| POST | `/api/produkti/` | jauns produkts (administrators) |
+| DELETE | `/api/produkti/{id}/` | dzēst produktu (administrators) |
+| GET | `/api/dienas/{GGGG-MM-DD}/` | dienas dati un kopsavilkums |
+| POST | `/api/dienas/{datums}/edieni/` | pievienot ēdienu |
+| DELETE | `/api/dienas/{datums}/edieni/{id}/` | dzēst ēdienu |
+| POST | `/api/dienas/{datums}/aktivitates/` | pievienot aktivitāti |
+| DELETE | `/api/dienas/{datums}/aktivitates/{id}/` | dzēst aktivitāti |
+| PUT | `/api/dienas/{datums}/udens/` | izdzertā ūdens daudzums |
+| GET | `/api/statistika/?dienas=7` | statistika par periodu |
+| GET, PUT | `/api/profils/` | lietotāja profils |
+
+## Testi
+
+```bash
+python manage.py test tracker
+```
+
+Testi izmanto atsevišķu MongoDB datubāzi `kaloriju_skaititajs_testi`, kas pēc testiem tiek dzēsta.
+
+## Projekta struktūra
+
+```
+assets/scss/          SCSS avota faili (mainīgie, miksīni, komponentes, lapas)
+config/               Django projekta iestatījumi
+tracker/
+  api.py, api_urls.py REST API skati un maršruti
+  repository.py       darbs ar MongoDB (CRUD un agregācijas)
+  kalorijas.py        aprēķinu funkcijas
+  serializers.py      ienākošo datu validācija
+  templates/          HTML veidnes
+  static/             JavaScript, kompilētais CSS, attēli
+  tests/              automātiskie testi
+```
