@@ -1,0 +1,102 @@
+"""
+REST API testi. Izmanto atsevišķu MongoDB testu datubāzi, kas tiek notīrīta pirms un pēc katra testa.
+"""
+from datetime import timedelta
+
+from django.contrib.auth.models import User
+from django.test import TestCase, override_settings
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from tracker.mongo import get_db, izveidot_indeksus
+
+TESTU_DB = "kaloriju_skaititajs_testi"
+
+
+@override_settings(MONGODB_DB=TESTU_DB)
+class ApiTesti(TestCase):
+    def setUp(self):
+        self.db = get_db()
+        self.db.client.drop_database(TESTU_DB)
+        izveidot_indeksus(self.db)
+        self.produkts_id = str(self.db.produkti.insert_one({
+            "nosaukums": "Auzu pārslas", "nosaukums_mazie": "auzu pārslas", "kategorija": "Graudaugi",
+            "kcal_100g": 372, "olbaltumvielas": 12.5, "tauki": 6.2, "oglhidrati": 61.8,
+        }).inserted_id)
+        self.lietotajs = User.objects.create_user("janis", password="Drosa-parole-123")
+        self.klients = APIClient()
+        self.klients.force_authenticate(self.lietotajs)
+        self.sodien = timezone.localdate().isoformat()
+
+    def tearDown(self):
+        self.db.client.drop_database(TESTU_DB)
+
+    def test_bez_pieslegsanas_piekluve_liegta(self):
+        r = APIClient().get(f"/api/dienas/{self.sodien}/")
+        self.assertEqual(r.status_code, 403)
+
+    def test_produktu_meklesana(self):
+        r = self.klients.get("/api/produkti/?q=auz")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()[0]["nosaukums"], "Auzu pārslas")
+        self.assertEqual(self.klients.get("/api/produkti/?q=xyz").json(), [])
+
+    def test_ediena_pievienosana_un_dzesana(self):
+        r = self.klients.post(f"/api/dienas/{self.sodien}/edieni/",
+                              {"produkts_id": self.produkts_id, "grami": 60, "edienreize": "brokastis"}, format="json")
+        self.assertEqual(r.status_code, 201)
+        dati = r.json()
+        self.assertEqual(dati["uznemts"], 223)
+        self.assertEqual(dati["atlicis"], 2200 - 223)
+        ieraksts = dati["edienreizes"]["brokastis"]["edieni"][0]
+        # Dati glabājas MongoDB kā iegults masīvs dienas dokumentā
+        doc = self.db.dienas.find_one({"lietotajs": self.lietotajs.id, "datums": self.sodien})
+        self.assertEqual(len(doc["edieni"]), 1)
+
+        r = self.klients.delete(f"/api/dienas/{self.sodien}/edieni/{ieraksts['id']}/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["uznemts"], 0)
+
+    def test_nederigi_dati(self):
+        r = self.klients.post(f"/api/dienas/{self.sodien}/edieni/",
+                              {"produkts_id": self.produkts_id, "grami": -5, "edienreize": "naktiskais"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("grami", r.json())
+        self.assertIn("edienreize", r.json())
+        self.assertEqual(self.klients.get("/api/dienas/2026-13-45/").status_code, 400)
+
+    def test_aktivitate_un_statistikas_agregacija(self):
+        vakar = (timezone.localdate() - timedelta(days=1)).isoformat()
+        self.klients.put("/api/profils/", {"svars": 80, "augums": 180, "vecums": 30, "dzimums": "v",
+                                           "limenis": "viegla", "dienas_merkis": 2500}, format="json")
+        self.klients.post(f"/api/dienas/{vakar}/aktivitates/", {"veids": "skriesana", "minutes": 30}, format="json")
+        self.klients.post(f"/api/dienas/{vakar}/edieni/",
+                          {"produkts_id": self.produkts_id, "grami": 100, "edienreize": "pusdienas"}, format="json")
+        s = self.klients.get("/api/statistika/?dienas=7").json()
+        self.assertEqual(len(s["dienas"]), 7)
+        vakar_rinda = next(d for d in s["dienas"] if d["datums"] == vakar)
+        self.assertEqual(vakar_rinda["uznemts"], 372)
+        self.assertEqual(vakar_rinda["sadedzinats"], 392)
+        self.assertEqual(s["top_produkti"][0]["nosaukums"], "Auzu pārslas")
+        self.assertEqual(s["merkis"], 2500)
+
+    def test_produktu_pievieno_tikai_administrators(self):
+        jauns = {"nosaukums": "Kivi", "kategorija": "Augļi un ogas", "kcal_100g": 61}
+        self.assertEqual(self.klients.post("/api/produkti/", jauns, format="json").status_code, 403)
+        admins = User.objects.create_superuser("admins", password="Admina-parole-123")
+        self.klients.force_authenticate(admins)
+        r = self.klients.post("/api/produkti/", jauns, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(self.klients.delete(f"/api/produkti/{r.json()['id']}/").status_code, 204)
+
+
+@override_settings(MONGODB_DB=TESTU_DB)
+class LapuTesti(TestCase):
+    def test_lapas_prasa_pieslegsanos(self):
+        r = self.client.get("/")
+        self.assertRedirects(r, "/pieslegties/?next=/")
+
+    def test_lapas_atveras(self):
+        self.client.force_login(User.objects.create_user("anna", password="Drosa-parole-123"))
+        for url in ["/", "/statistika/", "/produkti/", "/profils/"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
