@@ -16,6 +16,10 @@ Kursa darbs priekšmetā „Web programmēšana” (Transporta un sakaru instit�
 - profils ar ieteicamā kaloriju mērķa aprēķinu (Mifflina–Sent Žeora formula);
 - gaišā un tumšā tēma, adaptīvs dizains telefoniem.
 
+## Ātrā palaišana (Windows)
+
+Izveidojiet failu `.env` (skat. `.env.example`) un palaidiet **`app_launch.bat`** ar dubultklikšķi. Skripts pats izveido virtuālo vidi, uzstāda atkarības, sagatavo datubāzi un atver lietotni pārlūkā.
+
 ## Uzstādīšana
 
 Nepieciešams: Python 3.11+, MongoDB (Atlas klasteris vai lokāls serveris). Node.js nepieciešams tikai stilu pārkompilēšanai.
@@ -25,7 +29,7 @@ pip install -r requirements.txt
 copy .env.example .env        # Linux/macOS: cp .env.example .env
 # .env failā ierakstiet MONGODB_URI un administratora paroli
 python manage.py migrate
-python manage.py sagatavot    # indeksi, produktu katalogs, administratora konts
+python manage.py sagatavot    # indeksi, produktu katalogs (pievieno trūkstošos), administratora konts
 python manage.py runserver
 ```
 
