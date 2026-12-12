@@ -7,8 +7,12 @@ echo ==========================================
 echo   Kaloriju skaititajs - palaisana
 echo ==========================================
 
+if not exist ".env" if exist "..\env.txt" (
+    echo Atrasts ..\env.txt - nokope ka .env
+    copy /y "..\env.txt" ".env" >nul
+)
 if not exist ".env" (
-    echo [KLUDA] Nav atrasts fails .env
+    echo [KLUDA] Nav atrasts fails .env mape %CD%
     echo Nokopejiet .env.example ar nosaukumu .env un ierakstiet savas vertibas.
     pause
     exit /b 1
