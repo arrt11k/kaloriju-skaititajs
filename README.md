@@ -18,7 +18,14 @@ Kursa darbs priekšmetā „Web programmēšana” (Transporta un sakaru instit�
 
 ## Ātrā palaišana (Windows)
 
-Izveidojiet failu `.env` (skat. `.env.example`) un palaidiet **`app_launch.bat`** ar dubultklikšķi. Skripts pats izveido virtuālo vidi, uzstāda atkarības, sagatavo datubāzi un atver lietotni pārlūkā.
+1. Uzstādiet [Python 3.11+](https://www.python.org/downloads/) (atzīmējiet „Add python.exe to PATH”).
+2. Lejupielādējiet repozitoriju (Code → Download ZIP) un atarhivējiet.
+3. Palaidiet **`app_launch.bat`** ar dubultklikšķi.
+
+Skripts pats izveido virtuālo vidi, uzstāda atkarības, sagatavo datubāzi un atver lietotni pārlūkā.
+
+- **Ar savu MongoDB:** ja mapē ir fails `.env` ar `MONGODB_URI` (skat. `.env.example`), lietotne strādā ar norādīto MongoDB Atlas klasteri.
+- **Bez `.env` (demonstrācijas režīms):** skripts izveido `.env` ar `MONGODB_URI=mongomock://localhost` - MongoDB tiek emulēta atmiņā (bibliotēka mongomock), katalogs un 14 dienu demonstrācijas dati tiek ielādēti automātiski. Pieslēgšanās: `admin` / `demo12345`. Pēc servera restarta dati tiek atjaunoti sākotnējā stāvoklī.
 
 ## Uzstādīšana
 
