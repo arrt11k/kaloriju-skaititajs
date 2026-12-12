@@ -82,7 +82,9 @@ class Command(BaseCommand):
                 kodi.add(doc["svitrkods"])
             operacijas.append(UpdateOne(
                 {"svitrkods": doc["svitrkods"]},
-                {"$set": doc, "$setOnInsert": {"izveidots": timezone.now()}},
+                {"$set": doc, "$setOnInsert": {"izveidots": timezone.now()},
+                 # iepriekš kļūdaini atzīmētam "alkoholam" (piem., kečupam) noņem alkohola %
+                 **({} if "alkohols_proc" in doc else {"$unset": {"alkohols_proc": ""}})},
                 upsert=True,
             ))
         if operacijas:

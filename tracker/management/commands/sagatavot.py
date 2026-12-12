@@ -13,7 +13,7 @@ from django.utils import timezone
 from tracker.mongo import get_db, izveidot_indeksus
 from pymongo import UpdateOne
 
-from tracker.off_imports import pilns_nosaukums
+from tracker.off_imports import MIN_ALKOHOLS_PROC, pilns_nosaukums
 from tracker.produkti_sakuma import ALKOHOLA_PROC, PRODUKTI, SKIDRUMI, bez_diakritikas, vieniba
 
 
@@ -44,6 +44,16 @@ class Command(BaseCommand):
             self.stdout.write(f"Produktu katalogā pievienoti {len(jauni)} jauni produkti")
         else:
             self.stdout.write("Produktu katalogs ir aktuāls")
+
+        # Pašu kataloga produktu kategorijas atbilstoši produkti_sakuma.py (ja tās ir mainītas)
+        for n, kat, *_ in PRODUKTI:
+            db.produkti.update_many({"nosaukums": n, "avots": {"$exists": False}, "kategorija": {"$ne": kat}},
+                                    {"$set": {"kategorija": kat}})
+        # Kļūdaini par alkoholu atzīmēti produkti (kečups, deserti u. c. ar alkohola % <= 1,2)
+        db.produkti.update_many(
+            {"avots": "openfoodfacts", "kategorija": "Alkohols", "$or": [
+                {"alkohols_proc": {"$exists": False}}, {"alkohols_proc": {"$lte": MIN_ALKOHOLS_PROC}}]},
+            {"$set": {"kategorija": "Veikalu produkti", "vieniba": "g"}, "$unset": {"alkohols_proc": ""}})
 
         # Mērvienības esošajiem produktiem: šķidrumiem ml, pārējiem g (ja vēl nav norādīta)
         db.produkti.update_many({"nosaukums": {"$in": sorted(SKIDRUMI)}, "vieniba": {"$ne": "ml"}}, {"$set": {"vieniba": "ml"}})

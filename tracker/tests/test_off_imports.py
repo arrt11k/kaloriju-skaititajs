@@ -141,3 +141,32 @@ class NosaukumuTirisanasTesti(SimpleTestCase):
                        "categories_tags": ["en:cereals-and-potatoes", "en:salty-snacks"],
                        "nutriments": {"energy-kcal_100g": 517}})
         self.assertEqual(p["kategorija"], "Saldumi un uzkodas")
+
+
+class KategorijuTesti(SimpleTestCase):
+    def kat(self, birkas, alkohols=None):
+        n = {"energy-kcal_100g": 100}
+        if alkohols is not None:
+            n["alcohol_100g"] = alkohols
+        return parveidot({"code": "4750000000001", "lang": "lv", "product_name": "Produkts",
+                          "categories_tags": birkas, "nutriments": n})["kategorija"]
+
+    def test_kecups_un_deserts_nav_alkohols(self):
+        self.assertEqual(self.kat(["en:condiments", "en:sauces", "en:ketchup"], 0.1), "Eļļas un mērces")
+        self.assertEqual(self.kat(["en:desserts", "en:chocolate-desserts"], 0.3), "Saldumi un uzkodas")
+        self.assertEqual(self.kat([], 5), "Veikalu produkti")
+
+    def test_alkohols(self):
+        self.assertEqual(self.kat(["en:beverages", "en:alcoholic-beverages", "en:beers"], 5), "Alkohols")
+        self.assertEqual(self.kat(["en:beverages", "en:non-alcoholic-beverages", "en:non-alcoholic-beers", "en:beers"], 0.4), "Dzērieni")
+        self.assertEqual(self.kat(["en:beverages"], 4.5), "Alkohols")
+
+    def test_saurakas_grupas_uzvar(self):
+        self.assertEqual(self.kat(["en:dairies", "en:frozen-foods", "en:desserts", "en:ice-creams"]), "Saldumi un uzkodas")
+        self.assertEqual(self.kat(["en:plant-based-foods", "en:cereals-and-potatoes", "en:potatoes", "en:salty-snacks", "en:crisps"]), "Saldumi un uzkodas")
+        self.assertEqual(self.kat(["en:frozen-foods", "en:meals", "en:pizzas"]), "Pusfabrikāti")
+        self.assertEqual(self.kat(["en:meals", "en:soups"]), "Gatavie ēdieni")
+        self.assertEqual(self.kat(["en:frozen-foods", "en:dumplings", "en:meat-based-products"]), "Pusfabrikāti")
+        self.assertEqual(self.kat(["en:frozen-foods", "en:vegetables", "en:frozen-vegetables"]), "Dārzeņi")
+        self.assertEqual(self.kat(["en:dairies", "en:milks", "en:beverages", "en:dairy-drinks"]), "Piena produkti un olas")
+        self.assertEqual(self.kat(["en:breads", "en:rye-breads"]), "Maize")

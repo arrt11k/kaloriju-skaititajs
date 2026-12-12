@@ -26,21 +26,41 @@ OFF_LAUKI = ",".join([
     "categories_tags", "nutriments", "quantity", "product_quantity_unit", "stores",
 ])
 
-# Open Food Facts kategoriju birkas -> mūsu kategorijas (pirmā atbilstība uzvar)
+# Open Food Facts kategoriju birkas -> mūsu kategorijas. Secība ir svarīga: pirmā atbilstība uzvar,
+# tāpēc šaurākas grupas (saldējums, čipsi, mērces, gatavie ēdieni) ir pirms plašākām (piena produkti,
+# kartupeļi, dārzeņi). Alkohols tiek noteikts atsevišķi (_ir_alkohols).
 KATEGORIJU_KARTE = [
-    (("en:alcoholic-beverages", "en:beers", "en:wines", "en:spirits", "en:ciders"), "Alkohols"),
-    (("en:beverages", "en:waters", "en:juices", "en:sodas", "en:teas", "en:coffees"), "Dzērieni"),
-    (("en:dairies", "en:milks", "en:cheeses", "en:yogurts", "en:eggs", "en:butters", "en:creams"), "Piena produkti un olas"),
-    (("en:meats", "en:sausages", "en:hams", "en:poultries", "en:fishes", "en:seafood", "en:fish-and-meat-and-eggs"), "Gaļa un zivis"),
-    (("en:breads", "en:crispbreads"), "Maize"),
-    (("en:sweets", "en:snacks", "en:chocolates", "en:biscuits", "en:confectioneries", "en:desserts", "en:ice-creams", "en:sweet-snacks", "en:salty-snacks"), "Saldumi un uzkodas"),
-    (("en:cereals-and-potatoes", "en:cereals-and-their-products", "en:pastas", "en:rices", "en:breakfast-cereals", "en:legumes", "en:flours"), "Graudaugi"),
-    (("en:frozen-foods", "en:meals", "en:pizzas", "en:dumplings", "en:prepared-meals"), "Pusfabrikāti"),
-    (("en:vegetables", "en:vegetables-based-foods", "en:potatoes", "en:mushrooms"), "Dārzeņi"),
-    (("en:fruits", "en:fruits-based-foods", "en:berries", "en:dried-fruits"), "Augļi un ogas"),
+    (("en:chocolates", "en:candies", "en:confectioneries", "en:biscuits-and-cakes", "en:biscuits", "en:cakes",
+      "en:ice-creams", "en:ice-creams-and-sorbets", "en:frozen-desserts", "en:salty-snacks", "en:crisps",
+      "en:chips-and-fries", "en:popcorn", "en:jams", "en:sweet-spreads", "en:honeys", "en:sugars",
+      "en:chocolate-spreads", "en:cereal-bars", "en:wafers", "en:gingerbreads", "en:marshmallows"), "Saldumi un uzkodas"),
+    (("en:sauces", "en:condiments", "en:ketchup", "en:mayonnaises", "en:mustards", "en:salad-dressings",
+      "en:vegetable-oils", "en:olive-oils", "en:vinegars", "en:spices", "en:salts"), "Eļļas un mērces"),
+    (("en:pizzas", "en:dumplings", "en:pelmeni", "en:frozen-ready-meals", "en:breaded-products", "en:fish-sticks",
+      "en:nuggets", "en:pancakes", "en:frozen-fried-potatoes"), "Pusfabrikāti"),
+    (("en:meals", "en:prepared-meals", "en:soups", "en:salads", "en:sandwiches"), "Gatavie ēdieni"),
+    (("en:dairies", "en:milks", "en:cheeses", "en:yogurts", "en:eggs", "en:butters", "en:creams",
+      "en:fermented-milk-products", "en:cottage-cheeses", "en:kefir"), "Piena produkti un olas"),
+    (("en:beverages", "en:waters", "en:juices", "en:sodas", "en:teas", "en:coffees", "en:plant-based-beverages",
+      "en:energy-drinks", "en:syrups"), "Dzērieni"),
+    (("en:meats", "en:sausages", "en:hams", "en:poultries", "en:fishes", "en:seafood", "en:canned-fishes",
+      "en:fish-and-meat-and-eggs", "en:meat-based-products", "en:fish-and-seafood"), "Gaļa un zivis"),
+    (("en:breads", "en:crispbreads", "en:rye-breads", "en:viennoiseries", "en:buns"), "Maize"),
+    (("en:breakfast-cereals", "en:pastas", "en:rices", "en:legumes", "en:flours", "en:cereals-and-their-products",
+      "en:cereal-grains", "en:groats", "en:flakes"), "Graudaugi"),
+    (("en:vegetables", "en:vegetables-based-foods", "en:potatoes", "en:mushrooms", "en:pickles", "en:canned-vegetables"), "Dārzeņi"),
+    (("en:fruits", "en:fruits-based-foods", "en:berries", "en:dried-fruits", "en:compotes"), "Augļi un ogas"),
     (("en:nuts", "en:seeds", "en:nuts-and-their-products"), "Rieksti un sēklas"),
-    (("en:fats", "en:vegetable-oils", "en:sauces", "en:condiments", "en:mayonnaises", "en:ketchup"), "Eļļas un mērces"),
+    (("en:fats", "en:oils", "en:margarines"), "Eļļas un mērces"),
+    (("en:sweets", "en:snacks", "en:desserts", "en:sweet-snacks", "en:spreads", "en:cocoa-and-its-products"), "Saldumi un uzkodas"),
+    (("en:cereals-and-potatoes",), "Graudaugi"),
+    (("en:frozen-foods",), "Pusfabrikāti"),
 ]
+ALKOHOLA_BIRKAS = ("en:alcoholic-beverages", "en:beers", "en:wines", "en:spirits", "en:ciders", "en:liqueurs",
+                   "en:vodkas", "en:whiskies", "en:sparkling-wines", "en:cocktails", "en:alcoholic-drinks")
+BEZALKOHOLA_BIRKAS = ("en:non-alcoholic-beverages", "en:non-alcoholic-beers", "en:alcohol-free-beers",
+                      "en:non-alcoholic-wines", "en:alcohol-free-drinks")
+MIN_ALKOHOLS_PROC = 1.2  # ES/LV: dzēriens ar >1,2 % tilp. ir alkoholisks
 NOKLUSETA_KATEGORIJA = "Veikalu produkti"
 
 
@@ -123,6 +143,19 @@ def _kategorija(birkas):
     return NOKLUSETA_KATEGORIJA
 
 
+def _ir_alkohols(birkas, alkohols):
+    """
+    Alkoholisks ir tikai dzēriens: ar alkoholisko dzērienu birku vai dzēriena birku un alkoholu > 1,2 %.
+    Open Food Facts datos dažkārt arī kečupam vai desertam ir kļūdaini ievadīts alkohola lauks.
+    """
+    birkas = set(birkas or [])
+    if birkas.intersection(BEZALKOHOLA_BIRKAS):
+        return False
+    if birkas.intersection(ALKOHOLA_BIRKAS):
+        return True
+    return bool(alkohols and alkohols > MIN_ALKOHOLS_PROC and "en:beverages" in birkas)
+
+
 def _vieniba(p):
     if (p.get("product_quantity_unit") or "").lower() == "ml":
         return "ml"
@@ -166,10 +199,11 @@ def parveidot(p):
         "avots": "openfoodfacts",
     }
     alkohols = _skaitlis(n.get("alcohol_100g"))
-    if alkohols:
-        doc["alkohols_proc"] = round(min(alkohols, 96.0), 1)
+    if _ir_alkohols(p.get("categories_tags"), alkohols):
         doc["kategorija"] = "Alkohols"
         doc["vieniba"] = "ml"
+        if alkohols and alkohols > MIN_ALKOHOLS_PROC:
+            doc["alkohols_proc"] = round(min(alkohols, 96.0), 1)
     return doc
 
 
