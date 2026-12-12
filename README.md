@@ -3,7 +3,7 @@
 Dinamiska tīmekļa lietotne uzņemto un sadedzināto kaloriju uzskaitei.
 Kursa darbs priekšmetā „Web programmēšana” (Transporta un sakaru institūts).
 
-**Tehnoloģijas:** Python 3, Django 5, Django REST Framework, MongoDB (Atlas), SCSS (Sass), PostCSS (Autoprefixer, cssnano), JavaScript (Fetch API).
+**Tehnoloģijas:** Python 3, Django 5.2, Django REST Framework, MongoDB Atlas (django-mongodb-backend + PyMongo), SCSS (Sass), PostCSS (Autoprefixer, cssnano), JavaScript (Fetch API).
 
 ## Iespējas
 
@@ -19,17 +19,14 @@ Kursa darbs priekšmetā „Web programmēšana” (Transporta un sakaru instit�
 ## Ātrā palaišana (Windows)
 
 1. Uzstādiet [Python 3.11+](https://www.python.org/downloads/) (atzīmējiet „Add python.exe to PATH”).
-2. Lejupielādējiet repozitoriju (Code → Download ZIP) un atarhivējiet.
+2. Izveidojiet failu `.env` pēc parauga `.env.example` un ierakstiet savu MongoDB Atlas pieslēguma virkni `MONGODB_URI`.
 3. Palaidiet **`app_launch.bat`** ar dubultklikšķi.
 
-Skripts pats izveido virtuālo vidi, uzstāda atkarības, sagatavo datubāzi un atver lietotni pārlūkā.
-
-- **Ar savu MongoDB:** ja mapē ir fails `.env` ar `MONGODB_URI` (skat. `.env.example`), lietotne strādā ar norādīto MongoDB Atlas klasteri.
-- **Bez `.env` (demonstrācijas režīms):** skripts izveido `.env` ar `MONGODB_URI=mongomock://localhost` - MongoDB tiek emulēta atmiņā (bibliotēka mongomock), katalogs un 14 dienu demonstrācijas dati tiek ielādēti automātiski. Pieslēgšanās: `admin` / `demo12345`. Pēc servera restarta dati tiek atjaunoti sākotnējā stāvoklī.
+Skripts pats izveido virtuālo vidi, uzstāda atkarības, izveido MongoDB kolekcijas, papildina produktu katalogu un atver lietotni pārlūkā.
 
 ## Uzstādīšana
 
-Nepieciešams: Python 3.11+, MongoDB (Atlas klasteris vai lokāls serveris). Node.js nepieciešams tikai stilu pārkompilēšanai.
+Nepieciešams: Python 3.11+, MongoDB (Atlas klasteris vai lokāls serveris). Visi dati, arī lietotāji un sesijas, glabājas MongoDB - relāciju datubāze netiek izmantota. Node.js nepieciešams tikai stilu pārkompilēšanai.
 
 ```bash
 pip install -r requirements.txt
@@ -43,6 +40,12 @@ python manage.py runserver
 Lietotne: http://127.0.0.1:8000/ · Administrēšana: http://127.0.0.1:8000/admin/ · API: http://127.0.0.1:8000/api/
 
 Demonstrācijas dati (14 dienas) lietotājam: `python manage.py demo_dati admin`
+
+## Publicēšana (Vercel)
+
+Lietotne ir sagatavota publicēšanai Vercel platformā (Django tiek atpazīts automātiski pēc `manage.py`, statiskos failus Vercel savāc ar `collectstatic`).
+Vercel projekta iestatījumos jānorāda vides mainīgie: `MONGODB_URI`, `MONGODB_DB`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`.
+Pirms pirmās publicēšanas MongoDB kolekcijas izveido ar `python manage.py migrate` un `python manage.py sagatavot` (to dara arī `app_launch.bat`).
 
 ## Stilu kompilēšana
 

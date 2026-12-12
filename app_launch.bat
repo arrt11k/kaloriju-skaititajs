@@ -37,9 +37,11 @@ if not exist ".env" if exist "..\env.txt" (
     copy /y "..\env.txt" ".env" >nul
 )
 if not exist ".env" (
-    echo Fails .env nav atrasts - tiek izveidots DEMONSTRACIJAS rezims.
-    echo Dati glabajas atmina un pec servera restarta tiek atjaunoti.
-    ".venv\Scripts\python.exe" -c "import secrets;open('.env','w').write('DJANGO_SECRET_KEY='+secrets.token_urlsafe(40)+'\nDJANGO_DEBUG=True\nDJANGO_ALLOWED_HOSTS=127.0.0.1,localhost\nMONGODB_URI=mongomock://localhost\nMONGODB_DB=kaloriju_skaititajs\nDJANGO_SUPERUSER_USERNAME=admin\nDJANGO_SUPERUSER_PASSWORD=demo12345\nDJANGO_SUPERUSER_EMAIL=\n')"
+    echo [KLUDA] Nav atrasts fails .env ar MongoDB pieslegumu.
+    echo Nokopejiet .env.example ar nosaukumu .env un ierakstiet savu MONGODB_URI.
+    echo Tiessaistes versija bez instalesanas: skatiet README.md
+    pause
+    exit /b 1
 )
 
 echo [4/5] Sagatavo datubazi...
@@ -49,12 +51,6 @@ if errorlevel 1 (
     echo [KLUDA] Neizdevas pieslegties MongoDB. Parbaudiet MONGODB_URI faila .env
     pause
     exit /b 1
-)
-
-findstr /c:"mongomock://" .env >nul && (
-    echo.
-    echo DEMONSTRACIJAS rezims. Pieslegties: lietotajs admin, parole demo12345
-    echo.
 )
 
 echo [5/5] Palaiz serveri: http://127.0.0.1:8000/
