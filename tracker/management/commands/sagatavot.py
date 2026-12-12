@@ -25,17 +25,22 @@ class Command(BaseCommand):
         izveidot_indeksus(db)
         self.stdout.write("Indeksi izveidoti")
 
-        if db.produkti.count_documents({}) == 0:
-            db.produkti.insert_many([
-                {
-                    "nosaukums": n, "nosaukums_mazie": n.lower(), "kategorija": kat, "kcal_100g": kcal,
-                    "olbaltumvielas": o, "tauki": t, "oglhidrati": og, "izveidots": timezone.now(),
-                }
-                for n, kat, kcal, o, t, og in PRODUKTI
-            ])
-            self.stdout.write(f"Produktu katalogā ievietoti {len(PRODUKTI)} produkti")
+        # Pievieno tikai tos produktus, kuru katalogā vēl nav (pēc nosaukuma).
+        # Esošie produkti un lietotāju dati netiek mainīti.
+        esosie = set(db.produkti.distinct("nosaukums_mazie"))
+        jauni = [
+            {
+                "nosaukums": n, "nosaukums_mazie": n.lower(), "kategorija": kat, "kcal_100g": kcal,
+                "olbaltumvielas": o, "tauki": t, "oglhidrati": og, "izveidots": timezone.now(),
+            }
+            for n, kat, kcal, o, t, og in PRODUKTI
+            if n.lower() not in esosie
+        ]
+        if jauni:
+            db.produkti.insert_many(jauni)
+            self.stdout.write(f"Produktu katalogā pievienoti {len(jauni)} jauni produkti")
         else:
-            self.stdout.write("Produktu katalogs jau ir aizpildīts")
+            self.stdout.write("Produktu katalogs ir aktuāls")
 
         vards = os.getenv("DJANGO_SUPERUSER_USERNAME")
         parole = os.getenv("DJANGO_SUPERUSER_PASSWORD")
