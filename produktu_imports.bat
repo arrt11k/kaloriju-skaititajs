@@ -19,8 +19,8 @@ echo Parbauda atkaribas...
 ".venv\Scripts\python.exe" manage.py sagatavot
 
 echo.
-echo Lejupielade Open Food Facts datu eksportu (~0,9 GB) un atlasa Latvija pardotos produktus.
-echo Tas aiznem ~5-15 minutes atkariba no interneta atruma. Neaizveriet logu.
+echo Lejupielade Open Food Facts datu eksportu (~7 GB) un atlasa Latvija pardotos produktus ar latviskiem nosaukumiem.
+echo Tas aiznem ~10-30 minutes atkariba no interneta atruma. Neaizveriet logu.
 echo.
 ".venv\Scripts\python.exe" manage.py importet_produktus --valsts latvia
 pause

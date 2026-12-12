@@ -16,7 +16,7 @@ KARUMS = {
     "quantity": "45 g",
 }
 ALUS = {
-    "code": "4750142000011", "product_name": "Gaišais alus", "brands": "Aldaris", "categories_tags": ["en:beers"],
+    "code": "4750142000011", "lang": "lv", "product_name": "Gaišais alus", "brands": "Aldaris", "categories_tags": ["en:beers"],
     "nutriments": {"energy_100g": 180, "alcohol_100g": 5.2}, "quantity": "0,5 l",
 }
 
@@ -92,6 +92,32 @@ class ImportaTesti(SimpleTestCase):
         db = get_db()
         self.assertEqual(db.produkti.count_documents({"avots": "openfoodfacts"}), 2)
         self.assertEqual(db.produkti.find_one({"svitrkods": "4750142000011"})["kategorija"], "Alkohols")
+
+    def test_jsonl_eksports_latviski_nosaukumi(self):
+        import gzip
+        import json
+        import tempfile
+        db = get_db()
+        db.produkti.insert_one({"nosaukums": "Vecs lietuviešu produkts", "avots": "openfoodfacts", "svitrkods": "4770000000001"})
+        db.produkti.insert_one({"nosaukums": "Rupjmaize", "kategorija": "Maize"})  # pašu katalogs netiek aiztikts
+        produkti = [
+            {"code": "4750050341405", "lang": "lt", "product_name": "Varškės sūrelis", "product_name_lv": "Biezpiena sieriņš",
+             "brands": "Kārums", "countries_tags": ["en:latvia"], "nutriments": {"energy-kcal_100g": 394}},
+            {"code": "4770405229134", "lang": "lt", "product_name": "Akvilė lengvai gazuotas vanduo",
+             "brands": "Akvilė", "countries_tags": ["en:latvia"], "nutriments": {"energy-kcal_100g": 0}},
+            {"code": "5410041435702", "lang": "fr", "product_name": "TUC Original biscuits", "product_name_en": "TUC Original",
+             "brands": "TUC", "countries_tags": ["en:latvia"], "nutriments": {"energy-kcal_100g": 480}},
+            {"code": "3017620422003", "lang": "fr", "product_name": "Nutella", "countries_tags": ["en:france"],
+             "nutriments": {"energy-kcal_100g": 539}},
+        ]
+        with tempfile.NamedTemporaryFile(suffix=".jsonl.gz", delete=False) as f:
+            with gzip.open(f, "wt", encoding="utf-8") as gz:
+                for p in produkti:
+                    gz.write(json.dumps(p, ensure_ascii=False) + "\n")
+        call_command("importet_produktus", "--jsonl-fails", f.name, stdout=mock.MagicMock())
+        nosaukumi = sorted(p["nosaukums"] for p in db.produkti.find({"avots": "openfoodfacts"}))
+        self.assertEqual(nosaukumi, ["Biezpiena sieriņš (Kārums)", "TUC Original"])
+        self.assertTrue(db.produkti.find_one({"nosaukums": "Rupjmaize"}))
 
 
 class NosaukumuTirisanasTesti(SimpleTestCase):

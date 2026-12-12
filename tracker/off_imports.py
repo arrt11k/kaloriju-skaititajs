@@ -14,6 +14,12 @@ from .produkti_sakuma import bez_diakritikas
 OFF_SEARCH_URL = "https://world.openfoodfacts.org/api/v2/search"
 # Pilnais datu eksports (~0,9 GB gzip, tabulācijas atdalīts CSV) - bez pieprasījumu limitiem
 OFF_CSV_URL = "https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz"
+# Pilnais JSONL eksports - satur nosaukumus visās valodās (product_name_lv u. c.)
+OFF_JSONL_URL = "https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz"
+# Nosaukumu valodas, kuras rādām lietotājiem (latviešu, tad angļu)
+LABAS_VALODAS = ("lv", "en")
+# Burti, kas ir lietuviešu, igauņu, poļu u. c. valodās, bet nav latviešu vai angļu nosaukumos
+_SVESI_BURTI_RE = re.compile(r"[ėĖųŲįĮąĄęĘõÕłŁśŚźŹżŻćĆńŃřŘěĚůŮ\u0400-\u04FF]")
 CSV_UZTURVIELAS = ("energy-kcal_100g", "energy_100g", "proteins_100g", "fat_100g", "carbohydrates_100g", "alcohol_100g")
 OFF_LAUKI = ",".join([
     "code", "product_name", "product_name_lv", "product_name_en", "brands",
@@ -74,6 +80,22 @@ def notirit_nosaukumu(teksts):
     return t
 
 
+def izveleties_nosaukumu(p):
+    """
+    Izvēlas produkta nosaukumu latviski (ja nav - angliski). Nosaukumi tikai citās valodās
+    (lietuviešu, igauņu, krievu u. c.) netiek izmantoti - šādi produkti katalogā netiek rādīti.
+    """
+    for valoda in LABAS_VALODAS:
+        n = notirit_nosaukumu(p.get(f"product_name_{valoda}"))
+        if len(n) >= 2 and not _SVESI_BURTI_RE.search(n):
+            return n
+    valoda = p.get("lang")
+    n = notirit_nosaukumu(p.get("product_name"))
+    if (valoda in LABAS_VALODAS or not valoda) and len(n) >= 2 and not _SVESI_BURTI_RE.search(n):
+        return n
+    return ""
+
+
 def pilns_nosaukums(nosaukums, zimols):
     """Notīrīts nosaukums ar zīmolu iekavās (ja zīmols vēl nav nosaukumā), ne garāks par 80 simboliem."""
     nosaukums = notirit_nosaukumu(nosaukums)
@@ -111,7 +133,7 @@ def _vieniba(p):
 def parveidot(p):
     """Open Food Facts produkts -> mūsu produkta dokuments, vai None, ja datu nepietiek."""
     kods = str(p.get("code") or "").strip()
-    nosaukums = notirit_nosaukumu(p.get("product_name_lv") or p.get("product_name") or p.get("product_name_en"))
+    nosaukums = izveleties_nosaukumu(p)
     n = p.get("nutriments") or {}
     kcal = _skaitlis(n.get("energy-kcal_100g"))
     if kcal is None and _skaitlis(n.get("energy_100g")) is not None:
@@ -120,6 +142,8 @@ def parveidot(p):
         return None
 
     zimols = notirit_nosaukumu((p.get("brands") or "").split(",")[0])
+    if _SVESI_BURTI_RE.search(zimols):
+        zimols = ""
     pilns = pilns_nosaukums(nosaukums, zimols)
 
     def makro(atslega):
@@ -180,3 +204,19 @@ def csv_valsts_produkti(rindas, valsts="latvia"):
         if len(kolonnas) <= idx or birka not in kolonnas[idx].split(","):
             continue
         yield csv_rinda_produkta(dict(zip(galvene, kolonnas)))
+
+
+def jsonl_valsts_produkti(rindas, valsts="latvia"):
+    """Plūsmā lasa JSONL eksporta rindas (viens produkts rindā) un atgriež norādītajā valstī pārdotos."""
+    import json
+
+    birka = f'"en:{valsts}"'
+    for rinda in rindas:
+        if birka not in rinda:
+            continue
+        try:
+            p = json.loads(rinda)
+        except ValueError:
+            continue
+        if f"en:{valsts}" in (p.get("countries_tags") or []):
+            yield p
