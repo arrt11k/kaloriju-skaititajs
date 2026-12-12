@@ -1,0 +1,627 @@
+// =========================================================
+// Lapu specifiskie stili
+// =========================================================
+@use "sass:map";
+@use "variables" as *;
+@use "mixins" as *;
+
+// ---------- Autentifikācija ----------
+.autentifikacija {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding: atstarpe(xl) atstarpe(l);
+  animation: paradities 0.5s ease-out;
+
+  h1 {
+    margin-bottom: 0;
+  }
+
+  .forma {
+    margin-top: atstarpe(l);
+    text-align: left;
+  }
+
+  &__logo {
+    margin-bottom: atstarpe(m);
+  }
+
+  &__saite {
+    margin: atstarpe(l) 0 0;
+    color: var(--teksts-2);
+  }
+}
+
+// ---------- Dienas skats ----------
+.datuma-josla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: atstarpe(m);
+  position: relative;
+
+  &__centrs {
+    text-align: center;
+    min-width: 260px;
+
+    h1 {
+      margin: 0;
+    }
+
+    input {
+      margin-top: atstarpe(xs);
+      border: 0;
+      background: transparent;
+      color: var(--teksts-2);
+      font: inherit;
+      text-align: center;
+    }
+  }
+
+  [data-uz-sodienu] {
+    position: absolute;
+    right: 0;
+  }
+
+  @include lidz(telefons) {
+    &__centrs { min-width: 0; }
+    [data-uz-sodienu] { position: static; }
+  }
+}
+
+.kopsavilkums {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: atstarpe(l);
+
+  @include lidz(plansete) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gredzens-kartite {
+  position: relative;
+  @include flex-centrs;
+}
+
+.gredzens {
+  width: 220px;
+  height: 220px;
+  transform: rotate(-90deg);
+
+  circle {
+    fill: none;
+    stroke-width: 12;
+  }
+
+  &__fons {
+    stroke: var(--fons-2);
+  }
+
+  &__progress {
+    stroke: var(--akcents);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s;
+
+    &.parsniegts {
+      stroke: $sarkana;
+    }
+  }
+
+  &__teksts {
+    position: absolute;
+    @include flex-centrs(column);
+
+    strong {
+      font-size: rem(40px);
+      line-height: 1;
+    }
+
+    span {
+      color: var(--teksts-2);
+    }
+  }
+}
+
+.raditaji {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: atstarpe(m);
+
+  .makro {
+    grid-column: 1 / -1;
+  }
+
+  @include lidz(telefons) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.raditajs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &__nosaukums {
+    font-size: rem(13px);
+    font-weight: 600;
+    color: var(--teksts-2);
+  }
+
+  strong {
+    font-family: $fonts-skaitli;
+    font-size: rem(32px);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: var(--teksts-2);
+  }
+
+  &--uznemts strong {
+    color: $zila;
+  }
+
+  &--sadedzinats strong {
+    color: $oranza;
+  }
+}
+
+.makro {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: atstarpe(xs);
+
+  &__rinda {
+    display: flex;
+    justify-content: space-between;
+    font-size: rem(13px);
+    font-weight: 600;
+  }
+
+  &__josla {
+    height: 8px;
+    margin-bottom: atstarpe(s);
+    border-radius: 4px;
+    background: var(--fons-2);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 4px;
+      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  &--olb { background: $zila; }
+  &--tauki { background: $dzeltena; }
+  &--oglh { background: $zala-gaisa; }
+}
+
+.meklesana {
+  position: relative;
+
+  &__rezultati {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    margin: atstarpe(xs) 0 0;
+    padding: atstarpe(xs);
+    list-style: none;
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--robeza);
+    border-radius: $radiuss-mazs;
+    background: var(--kartite);
+    box-shadow: 0 12px 30px var(--enas-krasa);
+    animation: paradities 0.15s ease-out;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: atstarpe(s);
+      padding: atstarpe(s) atstarpe(m);
+      border-radius: $radiuss-mazs - 4px;
+      font-weight: 400;
+      color: var(--teksts);
+      cursor: pointer;
+
+      &:hover,
+      &.aktivs {
+        background: var(--fons-2);
+      }
+
+      small {
+        color: var(--teksts-2);
+        white-space: nowrap;
+      }
+    }
+
+    mark {
+      background: color-mix(in srgb, $dzeltena 60%, transparent);
+      color: inherit;
+      border-radius: 2px;
+    }
+  }
+}
+
+.udens {
+  margin-top: atstarpe(l);
+  padding-top: atstarpe(m);
+  border-top: 1px solid var(--robeza);
+
+  h3 small {
+    margin-left: atstarpe(s);
+    font-weight: 400;
+    color: var(--teksts-2);
+  }
+
+  &__glazes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: atstarpe(s);
+  }
+}
+
+.glaze {
+  position: relative;
+  width: 34px;
+  height: 44px;
+  border: 2px solid $zila;
+  border-top-width: 0;
+  border-radius: 0 0 8px 8px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    background: rgba($zila, 0.75);
+    transition: height 0.4s ease;
+  }
+
+  &.pilna::after {
+    height: 85%;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.edienreizes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: atstarpe(l);
+
+  @include lidz(plansete) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.edienreize {
+  border-top: 5px solid var(--akcents);
+  animation: paradities 0.35s ease-out;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h3 {
+      margin: 0;
+    }
+  }
+
+  @each $edienreize, $krasa in $edienreizu-krasas {
+    &--#{$edienreize} {
+      border-top-color: $krasa;
+    }
+  }
+}
+
+.ierakstu-saraksts {
+  margin: atstarpe(s) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto auto 28px;
+    align-items: center;
+    gap: atstarpe(m);
+    padding: atstarpe(s) 0;
+    border-bottom: 1px dashed var(--robeza);
+    transition: opacity 0.3s, transform 0.3s;
+    animation: paradities 0.3s ease-out;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &.izzud {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+
+    &.tukss {
+      display: block;
+      border: 0;
+    }
+  }
+
+  .ieraksts__info {
+    color: var(--teksts-2);
+    font-size: rem(13px);
+  }
+
+  .sadedzinats {
+    color: $oranza;
+  }
+}
+
+// ---------- Statistika ----------
+.raditaji--3 {
+  grid-template-columns: repeat(3, 1fr);
+
+  @include lidz(telefons) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.diagramma {
+  --diagrammas-dala: 0.86;
+  --etiketes-augstums: 38px;
+  position: relative;
+  height: 300px;
+
+  &__stabini {
+    display: grid;
+    grid-template-columns: repeat(var(--kolonnas, 7), 1fr);
+    gap: atstarpe(s);
+    height: 100%;
+    align-items: end;
+  }
+
+  &__merkis {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 2px dashed $sarkana;
+    z-index: 2;
+    pointer-events: none;
+    transition: bottom 0.6s;
+
+    span {
+      position: absolute;
+      right: 0;
+      top: -20px;
+      font-size: rem(11px);
+      font-weight: 700;
+      color: $sarkana;
+    }
+  }
+
+  &__padoms {
+    position: absolute;
+    top: 0;
+    z-index: 5;
+    transform: translateX(-50%);
+    padding: atstarpe(s) atstarpe(m);
+    border-radius: $radiuss-mazs;
+    background: var(--teksts);
+    color: var(--kartite);
+    font-size: rem(12px);
+    line-height: 1.5;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+.stabins {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  cursor: default;
+
+  i {
+    display: block;
+    height: 0;
+    min-height: 2px;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(to top, $zala, $zala-gaisa);
+    transition: height 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
+  }
+
+  &--virs i {
+    background: linear-gradient(to top, color-mix(in srgb, $sarkana 80%, black), $sarkana);
+  }
+
+  span {
+    height: var(--etiketes-augstums);
+    padding-top: atstarpe(xs);
+    font-size: rem(11px);
+    line-height: 1.2;
+    text-align: center;
+    color: var(--teksts-2);
+  }
+
+  &:hover i {
+    filter: brightness(1.15);
+  }
+
+  .izaudzis & i {
+    height: calc(var(--augstums) * var(--diagrammas-dala));
+  }
+
+  @for $i from 1 through 30 {
+    .izaudzis &:nth-child(#{$i}) i {
+      transition-delay: $i * 0.03s;
+    }
+  }
+}
+
+.virtulis-bloks {
+  display: flex;
+  align-items: center;
+  gap: atstarpe(xl);
+
+  @include lidz(telefons) {
+    flex-direction: column;
+  }
+}
+
+.virtulis {
+  position: relative;
+  flex: none;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  @include flex-centrs;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 28px;
+    border-radius: 50%;
+    background: var(--kartite);
+  }
+
+  span {
+    position: relative;
+    @include flex-centrs(column);
+
+    strong {
+      font-size: rem(24px);
+    }
+
+    small {
+      color: var(--teksts-2);
+    }
+  }
+
+  &.griezas {
+    animation: griezties 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes griezties {
+  from { transform: rotate(-120deg) scale(0.6); opacity: 0; }
+}
+
+.lejenda {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: atstarpe(s);
+    padding: atstarpe(xs) 0;
+
+    i {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    strong {
+      margin-left: auto;
+    }
+  }
+}
+
+.top-saraksts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: top;
+
+  li {
+    padding: atstarpe(s) 0;
+    animation: paradities 0.4s ease-out both;
+
+    @for $i from 1 through 5 {
+      &:nth-child(#{$i}) {
+        animation-delay: $i * 0.06s;
+      }
+    }
+
+    small {
+      color: var(--teksts-2);
+    }
+  }
+
+  &__rinda {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__josla {
+    height: 6px;
+    margin: atstarpe(xs) 0;
+    border-radius: 3px;
+    background: var(--fons-2);
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+      background: $oranza;
+    }
+  }
+}
+
+// ---------- Profils ----------
+.ieteikums {
+  p {
+    color: var(--teksts-2);
+  }
+
+  &__skaitlis {
+    margin: atstarpe(m) 0;
+    font-size: rem(18px);
+
+    strong {
+      font-size: rem(44px);
+      color: var(--akcents);
+    }
+  }
+
+  &__varianti {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: atstarpe(s);
+    margin-bottom: atstarpe(l);
+
+    div {
+      display: flex;
+      flex-direction: column;
+      padding: atstarpe(s) atstarpe(m);
+      border-radius: $radiuss-mazs;
+      background: var(--fons-2);
+    }
+
+    span {
+      font-size: rem(12px);
+      color: var(--teksts-2);
+    }
+
+    strong {
+      font-size: rem(20px);
+    }
+  }
+}

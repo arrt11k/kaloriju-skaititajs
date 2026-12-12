@@ -1,0 +1,508 @@
+// =========================================================
+// Atkārtoti lietojamas komponentes
+// =========================================================
+@use "sass:color";
+@use "sass:map";
+@use "variables" as *;
+@use "mixins" as *;
+
+.kartite {
+  @include kartite;
+
+  > h2:first-child {
+    margin-bottom: atstarpe(m);
+  }
+}
+
+// ---------- Pogas ----------
+// Pogu varianti tiek ģenerēti ar @each no kartes
+$pogu-varianti: (
+  "": $zala,
+  "--sekundara": $oranza,
+  "--bistama": $sarkana,
+);
+
+.poga {
+  @include flex-centrs;
+  gap: atstarpe(s);
+  padding: atstarpe(s) + 2px atstarpe(l);
+  border: 2px solid transparent;
+  border-radius: $radiuss-mazs;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  @include parejas(background-color, transform, box-shadow, border-color);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &--pilna {
+    width: 100%;
+  }
+
+  &--maza {
+    padding: atstarpe(xs) atstarpe(m);
+    font-size: rem(13px);
+  }
+
+  &--kontura {
+    background: transparent !important;
+    border-color: var(--robeza);
+    color: var(--teksts) !important;
+
+    &:hover {
+      border-color: var(--akcents);
+    }
+  }
+
+  &--ikona {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: rem(26px);
+    line-height: 1;
+    background: var(--kartite) !important;
+    color: var(--teksts) !important;
+    border-color: var(--robeza);
+    border-radius: 50%;
+  }
+}
+
+@each $sufikss, $krasa in $pogu-varianti {
+  .poga#{$sufikss} {
+    background: $krasa;
+    color: #fff;
+
+    &:hover {
+      background: color.adjust($krasa, $lightness: -7%);
+      box-shadow: 0 6px 16px rgba($krasa, 0.35);
+    }
+  }
+}
+
+.tema-poga {
+  @include flex-centrs;
+  width: 40px;
+  height: 40px;
+  margin-left: atstarpe(s);
+  border: 1px solid var(--robeza);
+  border-radius: 50%;
+  background: var(--kartite);
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--teksts);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .ikona-meness {
+    display: none;
+  }
+
+  [data-tema="tumsa"] & {
+    .ikona-saule { display: none; }
+    .ikona-meness { display: block; }
+  }
+}
+
+// ---------- Formas ----------
+.forma {
+  display: flex;
+  flex-direction: column;
+  gap: atstarpe(m);
+
+  &--rinda {
+    flex-flow: row wrap;
+    align-items: flex-end;
+
+    .lauks {
+      flex: 1 1 120px;
+    }
+
+    .lauks--plats {
+      flex: 3 1 220px;
+    }
+
+    .prieksskatijums {
+      flex-basis: 100%;
+    }
+  }
+
+  &--rezgis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    .lauks--plats,
+    .poga {
+      grid-column: 1 / -1;
+    }
+
+    @include lidz(telefons) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &.sutisana {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.lauks {
+  display: flex;
+  flex-direction: column;
+  gap: atstarpe(xs);
+  margin: 0;
+  min-width: 0;
+  font-size: rem(13px);
+  font-weight: 600;
+  color: var(--teksts-2);
+
+  input:not([type="radio"]):not([type="range"]),
+  select {
+    width: 100%;
+    padding: atstarpe(s) + 2px atstarpe(m);
+    border: 1px solid var(--robeza);
+    border-radius: $radiuss-mazs;
+    background: var(--fons);
+    color: var(--teksts);
+    font: inherit;
+    font-size: rem(15px);
+    font-weight: 400;
+    @include parejas(border-color, box-shadow);
+
+    &:focus {
+      outline: none;
+      border-color: var(--akcents);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--akcents) 20%, transparent);
+    }
+  }
+
+  small {
+    font-weight: 400;
+  }
+
+  .kluda,
+  &--kluda small {
+    color: $sarkana;
+  }
+
+  &--kluda input {
+    border-color: $sarkana !important;
+  }
+}
+
+.radio-grupa {
+  border: 0;
+  padding: 0;
+
+  legend {
+    margin-bottom: atstarpe(xs);
+  }
+
+  label {
+    display: inline-flex;
+    gap: atstarpe(xs);
+    margin-right: atstarpe(m);
+    font-weight: 400;
+    color: var(--teksts);
+  }
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--akcents);
+
+  &.pulse {
+    animation: pulse 0.6s;
+  }
+}
+
+.slidna-vertiba {
+  font-size: rem(22px);
+  font-weight: 700;
+  color: var(--teksts);
+}
+
+.prieksskatijums {
+  padding: atstarpe(s) atstarpe(m);
+  border-radius: $radiuss-mazs;
+  background: var(--fons-2);
+  color: var(--teksts-2);
+  font-size: rem(14px);
+  @include parejas(background-color, color);
+
+  &.aktivs {
+    background: color-mix(in srgb, var(--akcents) 12%, transparent);
+    color: var(--teksts);
+
+    strong {
+      color: var(--akcents);
+    }
+  }
+}
+
+.paroles-stiprums {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fons-2);
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    width: 0;
+    @include parejas(width, background-color);
+  }
+
+  $limeni: (1: $sarkana, 2: $oranza, 3: $dzeltena, 4: $zala-gaisa);
+
+  @each $limenis, $krasa in $limeni {
+    &[data-limenis="#{$limenis}"] i {
+      width: $limenis * 25%;
+      background: $krasa;
+    }
+  }
+}
+
+.kluda-bloks {
+  padding: atstarpe(s) atstarpe(m);
+  border-radius: $radiuss-mazs;
+  background: rgba($sarkana, 0.12);
+  color: $sarkana;
+}
+
+// ---------- Birkas, cipši, tabula ----------
+.birka {
+  display: inline-block;
+  padding: 2px atstarpe(s);
+  border-radius: 999px;
+  background: var(--fons-2);
+  font-size: rem(12px);
+  font-weight: 600;
+  color: var(--teksts-2);
+
+  $birku-krasas: ("labi": $zala-gaisa, "bridinajums": $oranza, "slikti": $sarkana);
+
+  @each $veids, $krasa in $birku-krasas {
+    &--#{$veids} {
+      background: rgba($krasa, 0.15);
+      color: color.adjust($krasa, $lightness: -10%);
+    }
+  }
+}
+
+.cipsi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: atstarpe(s);
+}
+
+.cips {
+  padding: atstarpe(xs) + 2px atstarpe(m);
+  border: 1px solid var(--robeza);
+  border-radius: 999px;
+  background: var(--kartite);
+  color: var(--teksts);
+  font: inherit;
+  font-size: rem(13px);
+  cursor: pointer;
+  @include parejas(background-color, color, border-color);
+
+  &:hover {
+    border-color: var(--akcents);
+  }
+
+  &.aktivs {
+    background: var(--akcents);
+    border-color: var(--akcents);
+    color: #fff;
+  }
+}
+
+.sledzis {
+  display: inline-flex;
+  padding: atstarpe(xs);
+  border-radius: $radiuss-mazs;
+  background: var(--fons-2);
+
+  button {
+    padding: atstarpe(s) atstarpe(m);
+    border: 0;
+    border-radius: $radiuss-mazs - 2px;
+    background: transparent;
+    color: var(--teksts-2);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    @include parejas(background-color, color);
+
+    &.aktivs {
+      background: var(--kartite);
+      color: var(--teksts);
+      box-shadow: 0 2px 8px var(--enas-krasa);
+    }
+  }
+}
+
+.meklesanas-lauks {
+  min-width: 260px;
+  padding: atstarpe(s) + 2px atstarpe(m);
+  border: 1px solid var(--robeza);
+  border-radius: 999px;
+  background: var(--kartite);
+  color: var(--teksts);
+  font: inherit;
+}
+
+.tabulas-kartite {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.tabula {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: atstarpe(s) + 2px atstarpe(m);
+    text-align: left;
+    border-bottom: 1px solid var(--robeza);
+  }
+
+  th {
+    font-size: rem(12px);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--teksts-2);
+
+    button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+
+      &[data-virziens="aug"]::after { content: " ▲"; }
+      &[data-virziens="dilst"]::after { content: " ▼"; }
+    }
+  }
+
+  .skaitlis {
+    text-align: right;
+  }
+
+  tbody tr {
+    @include parejas(background-color, opacity);
+
+    &:hover {
+      background: var(--fons-2);
+    }
+
+    &.izcelts {
+      animation: izcelt 2s;
+    }
+
+    &.izzud {
+      opacity: 0;
+    }
+  }
+}
+
+.izverama {
+  summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  &[open] summary {
+    margin-bottom: atstarpe(m);
+  }
+}
+
+.tukss {
+  color: var(--teksts-2);
+  font-style: italic;
+  text-align: center;
+  padding: atstarpe(m);
+}
+
+.dzest {
+  @include flex-centrs;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--teksts-2);
+  font-size: rem(20px);
+  cursor: pointer;
+  @include parejas(background-color, color);
+
+  &:hover {
+    background: rgba($sarkana, 0.12);
+    color: $sarkana;
+  }
+}
+
+// ---------- Paziņojumi ----------
+.pazinojumi {
+  position: fixed;
+  right: atstarpe(l);
+  bottom: atstarpe(l);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: atstarpe(s);
+}
+
+.pazinojums {
+  min-width: 240px;
+  max-width: 360px;
+  padding: atstarpe(m) atstarpe(l);
+  border-radius: $radiuss-mazs;
+  border-left: 5px solid $zala-gaisa;
+  background: var(--kartite);
+  color: var(--teksts);
+  box-shadow: 0 10px 30px var(--enas-krasa);
+  animation: ieslidet 0.35s ease-out;
+
+  &--error {
+    border-left-color: $sarkana;
+  }
+
+  &--pazud {
+    animation: izslidet 0.35s ease-in forwards;
+  }
+}
+
+// ---------- Animācijas ----------
+@keyframes ieslidet {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes izslidet {
+  to { transform: translateX(120%); opacity: 0; }
+}
+
+@keyframes pulse {
+  50% { transform: scale(1.03); }
+}
+
+@keyframes izcelt {
+  from { background: color-mix(in srgb, var(--akcents) 30%, transparent); }
+}
+
+@keyframes paradities {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

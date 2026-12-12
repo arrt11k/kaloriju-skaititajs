@@ -1,0 +1,10 @@
+// =========================================================
+// Kaloriju skaitītājs - galvenais stila fails
+// Kompilēšana: npm run build:css
+//   1) Sass (priekšapstrādātājs) apvieno daļējos failus -> build/main.css
+//   2) PostCSS (pēcapstrādātājs): Autoprefixer + cssnano -> tracker/static/tracker/css/main.css
+// =========================================================
+@use "base";
+@use "layout";
+@use "components";
+@use "pages";

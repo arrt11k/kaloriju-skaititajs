@@ -1,0 +1,170 @@
+// =========================================================
+// Lapas izkārtojums: navigācija, saturs, kājene
+// =========================================================
+@use "variables" as *;
+@use "mixins" as *;
+
+.navjosla {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: atstarpe(m);
+  padding: atstarpe(s) atstarpe(l);
+  background: color-mix(in srgb, var(--kartite) 85%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--robeza);
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: atstarpe(s);
+    font-weight: 700;
+    font-size: rem(17px);
+    color: var(--teksts);
+    text-decoration: none;
+  }
+
+  &__izvelne {
+    display: flex;
+    align-items: center;
+    gap: atstarpe(xs);
+    margin-left: auto;
+
+    a {
+      padding: atstarpe(s) atstarpe(m);
+      border-radius: $radiuss-mazs;
+      color: var(--teksts-2);
+      text-decoration: none;
+      font-weight: 600;
+      @include parejas(background-color, color);
+
+      &:hover {
+        background: var(--fons-2);
+        color: var(--teksts);
+      }
+
+      &.aktivs {
+        background: color-mix(in srgb, var(--akcents) 14%, transparent);
+        color: var(--akcents);
+      }
+    }
+  }
+
+  &__burgers {
+    display: none;
+    margin-left: auto;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+
+    span {
+      position: absolute;
+      left: 9px;
+      right: 9px;
+      height: 2px;
+      background: var(--teksts);
+      border-radius: 2px;
+      @include parejas(transform, opacity);
+
+      &:nth-child(1) { top: 13px; }
+      &:nth-child(2) { top: 19px; }
+      &:nth-child(3) { top: 25px; }
+    }
+
+    &.atverta {
+      span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+      span:nth-child(2) { opacity: 0; }
+      span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+    }
+  }
+
+  @include lidz(plansete) {
+    flex-wrap: wrap;
+
+    &__burgers {
+      display: block;
+    }
+
+    &__izvelne {
+      flex-basis: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      max-height: 0;
+      overflow: hidden;
+      @include parejas(max-height);
+
+      &.atverta {
+        max-height: 480px;
+      }
+    }
+  }
+}
+
+.iziet-forma {
+  margin: 0 0 0 atstarpe(s);
+}
+
+.saturs {
+  flex: 1;
+  width: 100%;
+  max-width: $satura-platums;
+  margin: 0 auto;
+  padding: atstarpe(l);
+  display: flex;
+  flex-direction: column;
+  gap: atstarpe(l);
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: atstarpe(l);
+  }
+
+  &--centrets {
+    align-items: center;
+    justify-content: center;
+  }
+
+  @include lidz(telefons) {
+    padding: atstarpe(m);
+  }
+}
+
+.lapas-galva {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: atstarpe(m);
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.apaksvirsraksts {
+  margin: atstarpe(xs) 0 0;
+  color: var(--teksts-2);
+}
+
+.divas-kolonnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: atstarpe(l);
+
+  @include lidz(plansete) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kajene {
+  padding: atstarpe(l);
+  text-align: center;
+  font-size: rem(13px);
+  color: var(--teksts-2);
+}

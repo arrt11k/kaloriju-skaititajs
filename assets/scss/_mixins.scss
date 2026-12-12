@@ -1,0 +1,59 @@
+// =========================================================
+// Funkcijas un miksīni
+// =========================================================
+@use "sass:map";
+@use "sass:math";
+@use "variables" as *;
+
+// Atstarpe pēc nosaukuma: atstarpe(m) -> 16px
+@function atstarpe($nosaukums) {
+  @if not map.has-key($atstarpes, $nosaukums) {
+    @error "Nezināma atstarpe: #{$nosaukums}";
+  }
+  @return map.get($atstarpes, $nosaukums);
+}
+
+// px -> rem
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+// Adaptīvais dizains: @include lidz(telefons) { ... }
+@mixin lidz($ierice) {
+  @media (max-width: map.get($luzumpunkti, $ierice)) {
+    @content;
+  }
+}
+
+@mixin flex-centrs($virziens: row) {
+  display: flex;
+  flex-direction: $virziens;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin kartite($atkape: atstarpe(l)) {
+  background: var(--kartite);
+  border: 1px solid var(--robeza);
+  border-radius: $radiuss;
+  padding: $atkape;
+  box-shadow: 0 4px 18px var(--enas-krasa);
+}
+
+@mixin fokuss {
+  outline: 3px solid color-mix(in srgb, var(--akcents) 45%, transparent);
+  outline-offset: 2px;
+}
+
+@mixin parejas($rekviziti...) {
+  transition-property: $rekviziti;
+  transition-duration: $parejas-laiks;
+  transition-timing-function: ease;
+}
+
+// CSS pielāgoto rekvizītu ģenerēšana no Sass kartes
+@mixin tema($karte) {
+  @each $nosaukums, $vertiba in $karte {
+    --#{$nosaukums}: #{$vertiba};
+  }
+}

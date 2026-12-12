@@ -1,0 +1,68 @@
+// =========================================================
+// Mainīgie: krāsas, atstarpes, izmēri, lūzumpunkti
+// =========================================================
+
+// Pamatkrāsas
+$zala: #1f8a70;
+$zala-gaisa: #2bb38f;
+$dzeltena: #ffd166;
+$oranza: #f78c40;
+$sarkana: #e5484d;
+$zila: #3e7cb1;
+$violeta: #8e6cc9;
+
+// Ēdienreižu krāsas - tiek izmantotas ar @each ciklu
+$edienreizu-krasas: (
+  "brokastis": $dzeltena,
+  "pusdienas": $zala-gaisa,
+  "vakarinas": $zila,
+  "uzkodas": $violeta,
+);
+
+// Tēmas (gaišā un tumšā) - no šīm kartēm tiek ģenerēti CSS pielāgotie rekvizīti
+$tema-gaisa: (
+  "fons": #f4f7f5,
+  "fons-2": #e8eeea,
+  "kartite": #ffffff,
+  "teksts": #1c2b26,
+  "teksts-2": #5f6f69,
+  "robeza": #dbe4df,
+  "akcents": $zala,
+  "enas-krasa": rgba(28, 43, 38, 0.08),
+);
+
+$tema-tumsa: (
+  "fons": #0f1715,
+  "fons-2": #1a2622,
+  "kartite": #16211e,
+  "teksts": #e6efeb,
+  "teksts-2": #95a8a1,
+  "robeza": #26352f,
+  "akcents": $zala-gaisa,
+  "enas-krasa": rgba(0, 0, 0, 0.35),
+);
+
+// Tipogrāfija
+$fonts: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+$fonts-skaitli: "Segoe UI", system-ui, sans-serif;
+
+// Atstarpes (bāzes vienība 4px)
+$vieniba: 4px;
+$atstarpes: (
+  "xs": $vieniba,
+  "s": $vieniba * 2,
+  "m": $vieniba * 4,
+  "l": $vieniba * 6,
+  "xl": $vieniba * 10,
+);
+
+$radiuss: 16px;
+$radiuss-mazs: 10px;
+$satura-platums: 1180px;
+$parejas-laiks: 0.25s;
+
+// Lūzumpunkti adaptīvajam dizainam
+$luzumpunkti: (
+  "telefons": 600px,
+  "plansete": 900px,
+);
