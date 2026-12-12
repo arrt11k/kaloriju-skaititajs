@@ -53,3 +53,21 @@ class ImportaTesti(SimpleTestCase):
             call_command("importet_produktus", stdout=mock.MagicMock())
             call_command("importet_produktus", stdout=mock.MagicMock())
         self.assertEqual(get_db().produkti.count_documents({"avots": "openfoodfacts"}), 2)
+
+    def test_parrauts_imports_turpinas(self):
+        lapas = []
+
+        def lejupieladet(_self, valsts, lapa):
+            lapas.append(lapa)
+            if lapa == 2 and len(lapas) == 2:
+                from django.core.management.base import CommandError
+                raise CommandError("503")
+            return {"count": 250, "products": [dict(KARUMS, code=str(4750000000000 + lapa))]}
+
+        with mock.patch("tracker.management.commands.importet_produktus.Command.lejupieladet", lejupieladet), \
+                mock.patch("tracker.management.commands.importet_produktus.time.sleep"):
+            with self.assertRaises(Exception):
+                call_command("importet_produktus", stdout=mock.MagicMock())
+            call_command("importet_produktus", stdout=mock.MagicMock())
+        self.assertEqual(lapas, [1, 2, 2, 3])
+        self.assertIsNone(get_db().importa_stavoklis.find_one({"_id": "latvia"}))

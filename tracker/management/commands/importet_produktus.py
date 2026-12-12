@@ -5,8 +5,10 @@ Lejupielādē no Open Food Facts visus produktus, kas tiek pārdoti norādītaj�
 un ieraksta tos produktu katalogā MongoDB. Produkts tiek identificēts pēc svītrkoda,
 tāpēc atkārtota palaišana atjaunina esošos produktus, nevis dublē tos.
 
-Open Food Facts atļauj ne vairāk par 10 meklēšanas pieprasījumiem minūtē,
-tāpēc starp lapām tiek gaidītas 7 sekundes.
+Open Food Facts atļauj ne vairāk par 10 meklēšanas pieprasījumiem minūtē, tāpēc starp lapām
+tiek gaidītas 10 sekundes, bet pie kļūdas 503 (serveris pārslogots) - arvien ilgāk (līdz 5 min).
+Ja imports tomēr tiek pārtraukts, nākamā palaišana turpina no tās lapas, kur tas apstājās
+(stāvoklis glabājas kolekcijā "importa_stavoklis"). --no-sakuma sāk visu no jauna.
 """
 import json
 import time
@@ -21,7 +23,8 @@ from tracker.mongo import get_db, izveidot_indeksus
 from tracker.off_imports import OFF_LAUKI, OFF_SEARCH_URL, parveidot
 
 LAPAS_IZMERS = 100
-PAUZE_SEKUNDES = 7
+PAUZE_SEKUNDES = 10
+MEGINAJUMI = 10
 USER_AGENT = "KalorijuSkaititajs/1.0 (TSI kursa darbs; https://github.com/arrt11k/kaloriju-skaititajs)"
 
 
@@ -31,6 +34,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--valsts", default="latvia")
         parser.add_argument("--max-lapas", type=int, default=0, help="0 = visas lapas")
+        parser.add_argument("--no-sakuma", action="store_true", help="neturpināt iepriekšējo importu")
 
     def lejupieladet(self, valsts, lapa):
         parametri = urllib.parse.urlencode({
@@ -38,20 +42,27 @@ class Command(BaseCommand):
             "page": lapa, "sort_by": "created_t",
         })
         pieprasijums = urllib.request.Request(f"{OFF_SEARCH_URL}?{parametri}", headers={"User-Agent": USER_AGENT})
-        for meginajums in range(4):
+        for meginajums in range(MEGINAJUMI):
             try:
                 with urllib.request.urlopen(pieprasijums, timeout=60) as atbilde:
                     return json.load(atbilde)
-            except Exception as e:  # tīkla kļūda vai 503 (pārsniegts limits) - pagaidām un mēģinām vēlreiz
-                if meginajums == 3:
-                    raise CommandError(f"Neizdevās lejupielādēt {lapa}. lapu: {e}") from e
-                self.stdout.write(f"  kļūda ({e}), mēģina vēlreiz pēc 30 s...")
-                time.sleep(30)
+            except Exception as e:  # tīkla kļūda vai 503 (serveris pārslogots) - gaida arvien ilgāk
+                if meginajums == MEGINAJUMI - 1:
+                    raise CommandError(
+                        f"Neizdevās lejupielādēt {lapa}. lapu: {e}. Palaidiet importu vēlreiz vēlāk - "
+                        f"tas turpināsies no {lapa}. lapas.") from e
+                gaidit = min(30 * 2 ** meginajums, 300)
+                self.stdout.write(f"  kļūda ({e}), mēģina vēlreiz pēc {gaidit} s...")
+                time.sleep(gaidit)
 
-    def handle(self, *args, valsts, max_lapas, **options):
+    def handle(self, *args, valsts, max_lapas, no_sakuma, **options):
         db = get_db()
         izveidot_indeksus(db)
-        lapa, kopa, ievietoti, izlaisti = 1, None, 0, 0
+        stavoklis = db.importa_stavoklis.find_one({"_id": valsts}) or {}
+        lapa = 1 if no_sakuma else stavoklis.get("nakama_lapa", 1)
+        if lapa > 1:
+            self.stdout.write(f"Turpina iepriekšējo importu no {lapa}. lapas (--no-sakuma - sākt no jauna)")
+        kopa, ievietoti, izlaisti = None, 0, 0
         while True:
             dati = self.lejupieladet(valsts, lapa)
             produkti = dati.get("products") or []
@@ -75,9 +86,14 @@ class Command(BaseCommand):
                 db.produkti.bulk_write(operacijas, ordered=False)
                 ievietoti += len(operacijas)
             self.stdout.write(f"  {lapa}. lapa: saglabāti {len(operacijas)}, kopā {ievietoti}")
-            if not produkti or lapa * LAPAS_IZMERS >= kopa or (max_lapas and lapa >= max_lapas):
+            db.importa_stavoklis.update_one({"_id": valsts}, {"$set": {"nakama_lapa": lapa + 1}}, upsert=True)
+            if not produkti or lapa * LAPAS_IZMERS >= kopa:
+                db.importa_stavoklis.delete_one({"_id": valsts})  # viss importēts - nākamreiz no sākuma
+                break
+            if max_lapas and lapa >= max_lapas:
                 break
             lapa += 1
             time.sleep(PAUZE_SEKUNDES)
         self.stdout.write(self.style.SUCCESS(
-            f"Gatavs: saglabāti {ievietoti} produkti, izlaisti {izlaisti} (nav nosaukuma vai kaloriju)"))
+            f"Gatavs: saglabāti {ievietoti} produkti, izlaisti {izlaisti} (nav nosaukuma vai kaloriju). "
+            f"Katalogā no Open Food Facts kopā: {db.produkti.count_documents({'avots': 'openfoodfacts'})}"))
