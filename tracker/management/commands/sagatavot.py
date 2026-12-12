@@ -11,7 +11,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from tracker.mongo import get_db, izveidot_indeksus
-from tracker.produkti_sakuma import PRODUKTI
+from tracker.produkti_sakuma import PRODUKTI, SKIDRUMI, vieniba
 
 
 class Command(BaseCommand):
@@ -31,7 +31,7 @@ class Command(BaseCommand):
         jauni = [
             {
                 "nosaukums": n, "nosaukums_mazie": n.lower(), "kategorija": kat, "kcal_100g": kcal,
-                "olbaltumvielas": o, "tauki": t, "oglhidrati": og, "izveidots": timezone.now(),
+                "olbaltumvielas": o, "tauki": t, "oglhidrati": og, "vieniba": vieniba(n), "izveidots": timezone.now(),
             }
             for n, kat, kcal, o, t, og in PRODUKTI
             if n.lower() not in esosie
@@ -41,6 +41,10 @@ class Command(BaseCommand):
             self.stdout.write(f"Produktu katalogā pievienoti {len(jauni)} jauni produkti")
         else:
             self.stdout.write("Produktu katalogs ir aktuāls")
+
+        # Mērvienības esošajiem produktiem: šķidrumiem ml, pārējiem g (ja vēl nav norādīta)
+        db.produkti.update_many({"nosaukums": {"$in": sorted(SKIDRUMI)}, "vieniba": {"$ne": "ml"}}, {"$set": {"vieniba": "ml"}})
+        db.produkti.update_many({"vieniba": {"$exists": False}}, {"$set": {"vieniba": "g"}})
 
         vards = os.getenv("DJANGO_SUPERUSER_USERNAME")
         parole = os.getenv("DJANGO_SUPERUSER_PASSWORD")

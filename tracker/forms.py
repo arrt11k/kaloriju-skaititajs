@@ -5,6 +5,10 @@ from django.contrib.auth.models import User
 
 class RegistracijasForma(UserCreationForm):
     email = forms.EmailField(label="E-pasts", required=True)
+    svars = forms.FloatField(label="Svars (kg)", min_value=30, max_value=250, initial=75,
+                             help_text="Nepieciešams kaloriju un ūdens daudzuma aprēķinam.")
+    udens_merkis = forms.IntegerField(label="Ūdens dienā (glāzes po 250 ml)", min_value=1, max_value=20, initial=8,
+                                      help_text="Ieteicams ~30 ml uz kg ķermeņa masas.")
 
     class Meta:
         model = User

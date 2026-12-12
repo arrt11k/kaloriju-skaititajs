@@ -19,7 +19,16 @@
       dzimums: f.get("dzimums") || "v",
       limenis: f.get("limenis"),
       dienas_merkis: Number(f.get("dienas_merkis")),
+      udens_merkis: Number(f.get("udens_merkis")),
     };
+  }
+
+  const UDENS_PAPILDUS = { maza: 0, viegla: 250, videja: 500, augsta: 750 };
+  function ieteicamaisUdens(v) {
+    return Math.max(4, Math.min(16, Math.round((v.svars * 30 + UDENS_PAPILDUS[v.limenis]) / 250)));
+  }
+  function glazuTeksts(n) {
+    return n + (n % 10 === 1 && n % 100 !== 11 ? " glāze" : " glāzes") + " · " + (n * 0.25).toLocaleString("lv-LV") + " l";
   }
 
   function apalot(x) { return Math.round(x / 50) * 50; }
@@ -32,12 +41,16 @@
   function parrekinat() {
     const v = vertibas();
     $("[data-merka-vertiba]").textContent = v.dienas_merkis.toLocaleString("lv-LV") + " kcal";
+    $("[data-udens-vertiba]").textContent = glazuTeksts(v.udens_merkis);
     if (!v.svars || !v.augums || !v.vecums) return;
     const t = ieteicamais(v);
     saskaitit($("[data-ieteicamais]"), t, 400);
     saskaitit($("[data-ieteicamais-mazak]"), t - 500, 400);
     saskaitit($("[data-ieteicamais-uzturet]"), t, 400);
     saskaitit($("[data-ieteicamais-vairak]"), t + 300, 400);
+    const u = ieteicamaisUdens(v);
+    $("[data-ieteicamais-udens]").textContent = u;
+    $("[data-ieteicamais-udens-l]").textContent = (u * 0.25).toLocaleString("lv-LV");
     const kmi = v.svars / Math.pow(v.augums / 100, 2);
     $("[data-kmi]").textContent = kmi.toFixed(1).replace(".", ",");
     const birka = $("[data-kmi-birka]");
@@ -51,10 +64,11 @@
   $("[data-izmantot-ieteikto]").addEventListener("click", () => {
     const slidnis = $("[data-merka-slidnis]");
     slidnis.value = ieteicamais(vertibas());
+    $("[data-udens-slidnis]").value = ieteicamaisUdens(vertibas());
     parrekinat();
     slidnis.classList.add("pulse");
     setTimeout(() => slidnis.classList.remove("pulse"), 600);
-    pazinot("Mērķis iestatīts - neaizmirsti saglabāt");
+    pazinot("Kaloriju un ūdens mērķi iestatīti - neaizmirsti saglabāt");
   });
 
   forma.addEventListener("submit", async (e) => {
@@ -68,7 +82,7 @@
   });
 
   api("GET", "/api/profils/").then((p) => {
-    ["svars", "augums", "vecums", "limenis", "dienas_merkis"].forEach((k) => (forma.elements[k].value = p[k]));
+    ["svars", "augums", "vecums", "limenis", "dienas_merkis", "udens_merkis"].forEach((k) => (forma.elements[k].value = p[k]));
     forma.querySelector('input[name="dzimums"][value="' + p.dzimums + '"]').checked = true;
     parrekinat();
   }).catch((e) => pazinot(e.message, "error"));

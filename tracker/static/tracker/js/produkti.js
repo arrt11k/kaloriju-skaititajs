@@ -30,7 +30,7 @@
       <tr data-id="${p.id}">
         <td>${aizsargat(p.nosaukums)}</td>
         <td><span class="birka">${aizsargat(p.kategorija)}</span></td>
-        <td class="skaitlis"><strong>${p.kcal_100g}</strong></td>
+        <td class="skaitlis"><strong>${p.kcal_100g}</strong> <small>/100 ${p.vieniba}</small></td>
         <td class="skaitlis">${p.olbaltumvielas}</td>
         <td class="skaitlis">${p.tauki}</td>
         <td class="skaitlis">${p.oglhidrati}</td>

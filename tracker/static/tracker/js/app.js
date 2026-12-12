@@ -127,5 +127,24 @@
     });
   }
 
+  // Reģistrācijā ieteicamais ūdens daudzums mainās līdzi svaram (~30 ml uz kg, glāze = 250 ml),
+  // kamēr lietotājs pats nav mainījis glāžu skaitu
+  const svaraLauks = document.querySelector("[data-registracija] input[name=svars]");
+  const udensLauks = document.querySelector("[data-registracija] input[name=udens_merkis]");
+  if (svaraLauks && udensLauks) {
+    const padoms = udensLauks.parentElement.querySelector("small:not(.kluda)");
+    let mainitsRokas = false;
+    udensLauks.addEventListener("input", () => (mainitsRokas = true));
+    const atjaunot = () => {
+      const svars = Number(svaraLauks.value);
+      if (!svars) return;
+      const glazes = Math.max(4, Math.min(16, Math.round((svars * 30 + 250) / 250)));
+      if (padoms) padoms.textContent = "Ieteicams: " + glazes + " glāzes (" + (glazes * 0.25).toLocaleString("lv-LV") + " l) dienā.";
+      if (!mainitsRokas) udensLauks.value = glazes;
+    };
+    svaraLauks.addEventListener("input", atjaunot);
+    atjaunot();
+  }
+
   window.KS = { api, pazinot, saskaitit, aizsargat, atlikt };
 })();

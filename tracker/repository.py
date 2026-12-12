@@ -16,9 +16,10 @@ from bson.errors import InvalidId
 from django.utils import timezone
 
 from . import kalorijas as k
+from .produkti_sakuma import vieniba
 from .mongo import get_db
 
-NOKLUSETAIS_PROFILS = {"svars": 75, "augums": 175, "vecums": 30, "dzimums": "v", "limenis": "viegla", "dienas_merkis": 2200}
+NOKLUSETAIS_PROFILS = {"svars": 75, "augums": 175, "vecums": 30, "dzimums": "v", "limenis": "viegla", "dienas_merkis": 2200, "udens_merkis": 8}
 
 
 def _oid(teksts):
@@ -39,6 +40,7 @@ def produkts_json(p):
         "olbaltumvielas": p.get("olbaltumvielas", 0),
         "tauki": p.get("tauki", 0),
         "oglhidrati": p.get("oglhidrati", 0),
+        "vieniba": p.get("vieniba") or vieniba(p["nosaukums"]),
     }
 
 
@@ -113,11 +115,12 @@ def iegut_dienu(lietotajs, datums):
         "edienreizes": pa_edienreizem,
         "aktivitates": [_aktivitate_json(a) for a in aktivitates],
         "udens": doc.get("udens", 0),
+        "udens_merkis": profils["udens_merkis"],
     }
 
 
 def _ediens_json(e):
-    return {key: e.get(key) for key in ("id", "edienreize", "nosaukums", "grami", "kcal")}
+    return {key: e.get(key) for key in ("id", "edienreize", "nosaukums", "grami", "kcal")} | {"vieniba": e.get("vieniba", "g")}
 
 
 def _aktivitate_json(a):
@@ -139,6 +142,7 @@ def pievienot_edienu(lietotajs, datums, produkts, grami, edienreize):
         "produkts_id": str(produkts["_id"]),
         "nosaukums": produkts["nosaukums"],
         "grami": grami,
+        "vieniba": produkts.get("vieniba") or vieniba(produkts["nosaukums"]),
         "kcal": k.kcal_no_gramiem(produkts["kcal_100g"], grami),
         "olbaltumvielas": k.makro_no_gramiem(produkts.get("olbaltumvielas", 0), grami),
         "tauki": k.makro_no_gramiem(produkts.get("tauki", 0), grami),
@@ -234,6 +238,7 @@ def statistika(lietotajs, dienu_skaits, lidz=None):
         "no": no.isoformat(),
         "lidz": lidz.isoformat(),
         "merkis": iegut_profilu(lietotajs)["dienas_merkis"],
+        "udens_merkis": iegut_profilu(lietotajs)["udens_merkis"],
         "dienas": rindas,
         "videji_uznemts": round(sum(r["uznemts"] for r in aktivas) / len(aktivas)) if aktivas else 0,
         "kopa_sadedzinats": sum(r["sadedzinats"] for r in rindas),

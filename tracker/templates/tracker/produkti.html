@@ -6,7 +6,7 @@
   <section class="lapas-galva">
     <div>
       <h1>Produktu katalogs</h1>
-      <p class="apaksvirsraksts"><span data-produktu-skaits>0</span> produkti &middot; uzturvērtība uz 100 g</p>
+      <p class="apaksvirsraksts"><span data-produktu-skaits>0</span> produkti &middot; uzturvērtība uz 100 g (šķidrumiem uz 100 ml)</p>
     </div>
     <input class="meklesanas-lauks" type="search" placeholder="Meklēt produktu…" data-katalogs-meklet aria-label="Meklēt produktu">
   </section>
@@ -20,7 +20,8 @@
       <label class="lauks lauks--plats"><span>Nosaukums</span><input name="nosaukums" required maxlength="80"></label>
       <label class="lauks"><span>Kategorija</span><input name="kategorija" list="kategoriju-saraksts" required maxlength="40"></label>
       <datalist id="kategoriju-saraksts" data-kategoriju-datalist></datalist>
-      <label class="lauks"><span>kcal</span><input name="kcal_100g" type="number" min="0" max="900" required></label>
+      <label class="lauks"><span>Mērvienība</span><select name="vieniba"><option value="g">grami (g)</option><option value="ml">mililitri (ml)</option></select></label>
+      <label class="lauks"><span>kcal uz 100</span><input name="kcal_100g" type="number" min="0" max="900" required></label>
       <label class="lauks"><span>Olbaltumvielas (g)</span><input name="olbaltumvielas" type="number" min="0" max="100" step="0.1" value="0"></label>
       <label class="lauks"><span>Tauki (g)</span><input name="tauki" type="number" min="0" max="100" step="0.1" value="0"></label>
       <label class="lauks"><span>Ogļhidrāti (g)</span><input name="oglhidrati" type="number" min="0" max="100" step="0.1" value="0"></label>

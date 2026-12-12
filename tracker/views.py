@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from . import kalorijas as k
+from . import repository as repo
 from .forms import RegistracijasForma
 
 
@@ -41,6 +42,10 @@ def registreties(request):
     forma = RegistracijasForma(request.POST or None)
     if request.method == "POST" and forma.is_valid():
         lietotajs = forma.save()
+        repo.saglabat_profilu(lietotajs.id, {
+            "svars": forma.cleaned_data["svars"],
+            "udens_merkis": forma.cleaned_data["udens_merkis"],
+        })
         login(request, lietotajs)
         messages.success(request, "Konts izveidots. Laipni lūgti!")
         return redirect("profils")

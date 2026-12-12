@@ -9,7 +9,7 @@
   if (!lapa) return;
 
   const SODIEN = lapa.dataset.sodien;
-  const UDENS_MERKIS = 8;
+  let udensMerkis = 8;
   const MENESI = ["janvāris", "februāris", "marts", "aprīlis", "maijs", "jūnijs", "jūlijs", "augusts", "septembris", "oktobris", "novembris", "decembris"];
   const NEDELAS_DIENAS = ["svētdiena", "pirmdiena", "otrdiena", "trešdiena", "ceturtdiena", "piektdiena", "sestdiena"];
 
@@ -93,6 +93,7 @@
 
     atveidotEdienreizes(d.edienreizes);
     atveidotAktivitates(d.aktivitates);
+    udensMerkis = d.udens_merkis || 8;
     atveidotUdeni(d.udens);
   }
 
@@ -105,7 +106,7 @@
           ${er.edieni.length ? er.edieni.map((e) => `
             <li data-ieraksts="${e.id}">
               <span class="ieraksts__nosaukums">${aizsargat(e.nosaukums)}</span>
-              <span class="ieraksts__info">${e.grami} g</span>
+              <span class="ieraksts__info">${e.grami} ${e.vieniba || "g"}</span>
               <strong>${e.kcal} kcal</strong>
               <button type="button" class="dzest" data-dzest-ediens="${e.id}" aria-label="Dzēst">&times;</button>
             </li>`).join("") : '<li class="tukss">Nav ierakstu</li>'}
@@ -128,22 +129,31 @@
   function atveidotUdeni(glazes) {
     const konteiners = $("[data-udens]");
     konteiners.innerHTML = "";
-    for (let i = 1; i <= UDENS_MERKIS; i++) {
+    const skaits = Math.max(udensMerkis, glazes);
+    for (let i = 1; i <= skaits; i++) {
       const poga = document.createElement("button");
       poga.type = "button";
-      poga.className = "glaze" + (i <= glazes ? " pilna" : "");
+      poga.className = "glaze" + (i <= glazes ? " pilna" : "") + (i > udensMerkis ? " virs-merka" : "");
       poga.setAttribute("aria-label", i + ". glāze");
       poga.addEventListener("click", () => mainitUdeni(i === glazes ? i - 1 : i));
       konteiners.appendChild(poga);
     }
-    $("[data-udens-teksts]").textContent = glazes + " / " + UDENS_MERKIS + " glāzes";
+    const litri = (glazes * 0.25).toLocaleString("lv-LV");
+    $("[data-udens-teksts]").textContent = glazes + " no " + udensMerkis + " glāzēm · " + litri + " l";
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "glaze glaze--pievienot";
+    plus.textContent = "+";
+    plus.setAttribute("aria-label", "Pievienot glāzi virs mērķa");
+    plus.addEventListener("click", () => mainitUdeni(Math.min(glazes + 1, 20)));
+    if (glazes >= udensMerkis && glazes < 20) konteiners.appendChild(plus);
   }
 
   async function mainitUdeni(glazes) {
     atveidotUdeni(glazes); // optimistiska atjaunošana
     try {
       dienasDati = await api("PUT", "/api/dienas/" + datums + "/udens/", { glazes });
-      if (glazes === UDENS_MERKIS) pazinot("Lieliski! Šodienas ūdens mērķis sasniegts.");
+      if (glazes === udensMerkis) pazinot("Lieliski! Šodienas ūdens mērķis sasniegts.");
     } catch (e) {
       pazinot(e.message, "error");
       atveidotUdeni(dienasDati.udens);
@@ -187,7 +197,7 @@
       const produkti = await api("GET", "/api/produkti/?q=" + encodeURIComponent(q));
       aktivais = -1;
       rezultati.innerHTML = produkti.length
-        ? produkti.map((p, i) => `<li role="option" data-i="${i}"><span>${iezimet(p.nosaukums, q)}</span><small>${p.kcal_100g} kcal/100 g</small></li>`).join("")
+        ? produkti.map((p, i) => `<li role="option" data-i="${i}"><span>${iezimet(p.nosaukums, q)}</span><small>${p.kcal_100g} kcal/100 ${p.vieniba}</small></li>`).join("")
         : '<li class="tukss">Nekas nav atrasts</li>';
       rezultati._produkti = produkti;
       rezultati.hidden = false;
@@ -206,6 +216,7 @@
     izveletaisProdukts = p;
     meklesana.value = p.nosaukums;
     rezultati.hidden = true;
+    $("[data-daudzuma-vieniba]").textContent = p.vieniba;
     atjaunotEdienaPrieksskatijumu();
     gramiLauks.focus();
     gramiLauks.select();
@@ -239,7 +250,7 @@
     const g = Number(gramiLauks.value);
     if (!izveletaisProdukts) { el.textContent = "Izvēlies produktu, lai redzētu kalorijas"; el.classList.remove("aktivs"); return; }
     const kcal = Math.round((izveletaisProdukts.kcal_100g * g) / 100);
-    el.innerHTML = "<strong>≈ " + kcal + " kcal</strong> · " + aizsargat(izveletaisProdukts.nosaukums) + ", " + g + " g";
+    el.innerHTML = "<strong>≈ " + kcal + " kcal</strong> · " + aizsargat(izveletaisProdukts.nosaukums) + ", " + g + " " + izveletaisProdukts.vieniba;
     el.classList.add("aktivs");
   }
   gramiLauks.addEventListener("input", atjaunotEdienaPrieksskatijumu);

@@ -119,3 +119,14 @@ PRODUKTI = [
     ("Saldēts dārzeņu maisījums", "Pusfabrikāti", 45, 2.5, 0.3, 8.0),
     ("Lazanja (gatava)", "Pusfabrikāti", 135, 8.0, 5.5, 13.0),
 ]
+
+# Šķidrie produkti tiek mērīti mililitros (uzturvērtība uz 100 ml), pārējie - gramos.
+SKIDRUMI = {
+    "Piens 2%", "Piens 3,2%", "Kefīrs 2,5%", "Saldais krējums 35%",
+    "Kafija ar pienu", "Apelsīnu sula", "Kvass", "Borščs",
+    "Saulespuķu eļļa", "Olīveļļa",
+}
+
+
+def vieniba(nosaukums):
+    return "ml" if nosaukums in SKIDRUMI else "g"

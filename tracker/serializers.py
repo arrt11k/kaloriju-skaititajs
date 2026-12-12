@@ -11,6 +11,7 @@ class ProduktsSerializer(serializers.Serializer):
     olbaltumvielas = serializers.FloatField(min_value=0, max_value=100, default=0)
     tauki = serializers.FloatField(min_value=0, max_value=100, default=0)
     oglhidrati = serializers.FloatField(min_value=0, max_value=100, default=0)
+    vieniba = serializers.ChoiceField(choices=["g", "ml"], default="g")
 
 
 class EdiensSerializer(serializers.Serializer):
@@ -35,3 +36,4 @@ class ProfilsSerializer(serializers.Serializer):
     dzimums = serializers.ChoiceField(choices=["v", "s"])
     limenis = serializers.ChoiceField(choices=list(k.AKTIVITATES_LIMENI))
     dienas_merkis = serializers.IntegerField(min_value=1000, max_value=5000)
+    udens_merkis = serializers.IntegerField(min_value=1, max_value=20, required=False)

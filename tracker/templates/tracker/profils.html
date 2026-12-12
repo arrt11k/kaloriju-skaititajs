@@ -31,6 +31,10 @@
           <input name="dienas_merkis" type="range" min="1200" max="4000" step="50" data-merka-slidnis>
           <output class="slidna-vertiba" data-merka-vertiba>0 kcal</output>
         </label>
+        <label class="lauks lauks--plats"><span>Dienas ūdens mērķis (glāzes po 250 ml)</span>
+          <input name="udens_merkis" type="range" min="1" max="20" step="1" data-udens-slidnis>
+          <output class="slidna-vertiba" data-udens-vertiba>8 glāzes</output>
+        </label>
         <button type="submit" class="poga">Saglabāt</button>
       </form>
     </section>
@@ -44,7 +48,8 @@
         <div><span>Svara uzturēšanai</span><strong data-ieteicamais-uzturet>0</strong></div>
         <div><span>Svara palielināšanai</span><strong data-ieteicamais-vairak>0</strong></div>
       </div>
-      <button type="button" class="poga poga--sekundara" data-izmantot-ieteikto>Izmantot ieteikto mērķi</button>
+      <p class="ieteikums__udens">Ieteicamais ūdens daudzums: <strong data-ieteicamais-udens>8</strong> glāzes (<span data-ieteicamais-udens-l>2</span> l) dienā</p>
+      <button type="button" class="poga poga--sekundara" data-izmantot-ieteikto>Izmantot ieteiktos mērķus</button>
       <p class="ieteikums__kmi">Ķermeņa masas indekss: <strong data-kmi>–</strong> <span class="birka" data-kmi-birka></span></p>
     </section>
   </div>

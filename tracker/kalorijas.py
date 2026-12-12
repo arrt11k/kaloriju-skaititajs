@@ -26,6 +26,17 @@ AKTIVITATES_LIMENI = {
 }
 
 
+# Ūdens: viena glāze = 250 ml. Ieteikums ~30 ml uz kg ķermeņa masas + papildu ūdens aktivitātēm.
+GLAZES_ML = 250
+UDENS_PAPILDUS_ML = {"maza": 0, "viegla": 250, "videja": 500, "augsta": 750}
+
+
+def ieteicamais_udens(svars, limenis="viegla"):
+    """Ieteicamais glāžu skaits dienā (4-16)."""
+    ml = svars * 30 + UDENS_PAPILDUS_ML.get(limenis, 0)
+    return max(4, min(16, round(ml / GLAZES_ML)))
+
+
 def kcal_no_gramiem(kcal_100g, grami):
     """Kalorijas konkrētam daudzumam: kcal uz 100 g * grami / 100."""
     return round(kcal_100g * grami / 100)

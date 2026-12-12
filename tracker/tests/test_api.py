@@ -90,8 +90,45 @@ class ApiTesti(TestCase):
         self.assertEqual(self.klients.delete(f"/api/produkti/{r.json()['id']}/").status_code, 204)
 
 
+    def test_udens_merkis_profila(self):
+        r = self.klients.get(f"/api/dienas/{self.sodien}/")
+        self.assertEqual(r.json()["udens_merkis"], 8)
+        profils = {"svars": 70, "augums": 175, "vecums": 25, "dzimums": "s", "limenis": "viegla",
+                   "dienas_merkis": 2000, "udens_merkis": 5}
+        self.assertEqual(self.klients.put("/api/profils/", profils, format="json").status_code, 200)
+        r = self.klients.put(f"/api/dienas/{self.sodien}/udens/", {"glazes": 3}, format="json")
+        self.assertEqual((r.json()["udens"], r.json()["udens_merkis"]), (3, 5))
+        profils["udens_merkis"] = 0
+        self.assertEqual(self.klients.put("/api/profils/", profils, format="json").status_code, 400)
+
+    def test_skidrumi_mililitros(self):
+        piena_id = str(self.db.produkti.insert_one({
+            "nosaukums": "Piens 2%", "nosaukums_mazie": "piens 2%", "kategorija": "Piena produkti un olas",
+            "kcal_100g": 50, "olbaltumvielas": 3.3, "tauki": 2.0, "oglhidrati": 4.8,
+        }).inserted_id)
+        produkti = {p["nosaukums"]: p for p in self.klients.get("/api/produkti/?q=").json()}
+        self.assertEqual(produkti["Piens 2%"]["vieniba"], "ml")
+        self.assertEqual(produkti["Auzu pārslas"]["vieniba"], "g")
+        r = self.klients.post(f"/api/dienas/{self.sodien}/edieni/",
+                              {"produkts_id": piena_id, "grami": 250, "edienreize": "brokastis"}, format="json")
+        ediens = r.json()["edienreizes"]["brokastis"]["edieni"][0]
+        self.assertEqual((ediens["vieniba"], ediens["kcal"]), ("ml", 125))
+
+
 @override_settings(MONGODB_DB=TESTU_DB)
 class LapuTesti(TestCase):
+    def test_registracija_saglaba_svaru_un_udeni(self):
+        get_db().client.drop_database(TESTU_DB)
+        r = self.client.post("/registreties/", {
+            "username": "peteris", "email": "peteris@example.com", "svars": 90, "udens_merkis": 11,
+            "password1": "Ziema-Kakis-2026", "password2": "Ziema-Kakis-2026",
+        })
+        self.assertRedirects(r, "/profils/")
+        profils = self.client.get("/api/profils/").json()
+        self.assertEqual((profils["svars"], profils["udens_merkis"]), (90, 11))
+        get_db().client.drop_database(TESTU_DB)
+
+
     def test_lapas_prasa_pieslegsanos(self):
         r = self.client.get("/")
         self.assertRedirects(r, "/pieslegties/?next=/")

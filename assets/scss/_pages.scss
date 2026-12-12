@@ -299,6 +299,27 @@
   }
 }
 
+// Glāzes virs personīgā mērķa ir zaļas, "+" poga ļauj atzīmēt vēl vienu
+.glaze.virs-merka {
+  border-color: $zala;
+
+  &::after {
+    background: rgba($zala, 0.7);
+  }
+}
+
+.glaze--pievienot {
+  border-style: dashed;
+  color: $zila;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.ieteikums__udens {
+  margin-top: atstarpe(s);
+  color: var(--teksts-2);
+}
+
 .edienreizes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
