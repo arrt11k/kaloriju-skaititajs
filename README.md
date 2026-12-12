@@ -50,6 +50,8 @@ Latvijas veikalos (Rimi, Maxima, Lidl, Mego u. c.) nopērkamo produktu uzturvēr
 python manage.py importet_produktus --valsts latvia   # Windows: produktu_imports.bat
 ```
 
+Pēc noklusējuma tiek lejupielādēts pilnais CSV eksports (~0,9 GB), kas tiek apstrādāts plūsmā, un atlasīti
+Latvijā pārdotie produkti (bez API pieprasījumu limitiem). Ar `--api` var izmantot meklēšanas API pa lapām.
 Produkti tiek identificēti pēc svītrkoda, tāpēc atkārtota palaišana atjaunina datus, nevis veido dublikātus.
 Produkti bez nosaukuma vai kalorijām tiek izlaisti. Katalogā var meklēt arī pēc svītrkoda un bez garumzīmēm.
 

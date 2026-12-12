@@ -9,6 +9,9 @@ lai to varētu pārbaudīt testos bez interneta; lejupielādi veic komanda impor
 from .produkti_sakuma import bez_diakritikas
 
 OFF_SEARCH_URL = "https://world.openfoodfacts.org/api/v2/search"
+# Pilnais datu eksports (~0,9 GB gzip, tabulācijas atdalīts CSV) - bez pieprasījumu limitiem
+OFF_CSV_URL = "https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz"
+CSV_UZTURVIELAS = ("energy-kcal_100g", "energy_100g", "proteins_100g", "fat_100g", "carbohydrates_100g", "alcohol_100g")
 OFF_LAUKI = ",".join([
     "code", "product_name", "product_name_lv", "product_name_en", "brands",
     "categories_tags", "nutriments", "quantity", "product_quantity_unit", "stores",
@@ -95,3 +98,36 @@ def parveidot(p):
         doc["kategorija"] = "Alkohols"
         doc["vieniba"] = "ml"
     return doc
+
+
+def csv_rinda_produkta(rinda):
+    """CSV eksporta rinda (vārdnīca kolonna -> teksts) -> tāda pati struktūra kā API atbildē."""
+    return {
+        "code": rinda.get("code"),
+        "product_name": rinda.get("product_name"),
+        "brands": rinda.get("brands"),
+        "categories_tags": [t for t in (rinda.get("categories_tags") or "").split(",") if t],
+        "quantity": rinda.get("quantity"),
+        "product_quantity_unit": rinda.get("product_quantity_unit"),
+        "nutriments": {k: rinda.get(k) for k in CSV_UZTURVIELAS if rinda.get(k)},
+    }
+
+
+def csv_valsts_produkti(rindas, valsts="latvia"):
+    """
+    Plūsmā lasa CSV eksporta rindas un atgriež tikai norādītajā valstī pārdotos produktus.
+    Lai 3+ miljonus rindu apstrādātu ātri, vispirms tiek pārbaudīts teksts, un tikai tad rinda tiek sadalīta.
+    """
+    birka = f"en:{valsts}"
+    galvene = None
+    for rinda in rindas:
+        if galvene is None:
+            galvene = rinda.rstrip("\r\n").split("\t")
+            idx = galvene.index("countries_tags")
+            continue
+        if birka not in rinda:
+            continue
+        kolonnas = rinda.rstrip("\r\n").split("\t")
+        if len(kolonnas) <= idx or birka not in kolonnas[idx].split(","):
+            continue
+        yield csv_rinda_produkta(dict(zip(galvene, kolonnas)))

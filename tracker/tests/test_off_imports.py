@@ -50,8 +50,8 @@ class ImportaTesti(SimpleTestCase):
     def test_imports_neveido_dublikatus(self):
         atbilde = {"count": 3, "products": [KARUMS, ALUS, {"code": "1", "nutriments": {}}]}
         with mock.patch("tracker.management.commands.importet_produktus.Command.lejupieladet", return_value=atbilde):
-            call_command("importet_produktus", stdout=mock.MagicMock())
-            call_command("importet_produktus", stdout=mock.MagicMock())
+            call_command("importet_produktus", "--api", stdout=mock.MagicMock())
+            call_command("importet_produktus", "--api", stdout=mock.MagicMock())
         self.assertEqual(get_db().produkti.count_documents({"avots": "openfoodfacts"}), 2)
 
     def test_parrauts_imports_turpinas(self):
@@ -67,7 +67,28 @@ class ImportaTesti(SimpleTestCase):
         with mock.patch("tracker.management.commands.importet_produktus.Command.lejupieladet", lejupieladet), \
                 mock.patch("tracker.management.commands.importet_produktus.time.sleep"):
             with self.assertRaises(Exception):
-                call_command("importet_produktus", stdout=mock.MagicMock())
-            call_command("importet_produktus", stdout=mock.MagicMock())
+                call_command("importet_produktus", "--api", stdout=mock.MagicMock())
+            call_command("importet_produktus", "--api", stdout=mock.MagicMock())
         self.assertEqual(lapas, [1, 2, 2, 3])
         self.assertIsNone(get_db().importa_stavoklis.find_one({"_id": "latvia"}))
+
+    def test_csv_eksports(self):
+        import gzip
+        import tempfile
+        kolonnas = ["code", "product_name", "brands", "categories_tags", "countries_tags", "quantity",
+                    "energy-kcal_100g", "proteins_100g", "fat_100g", "carbohydrates_100g", "alcohol_100g"]
+        rindas = [
+            ["4750050341405", "Biezpiena sieriņš", "Kārums", "en:dairies", "en:latvia,en:lithuania", "45 g", "394", "8.4", "25", "33.5", ""],
+            ["4750142000011", "Gaišais alus", "Aldaris", "en:beers", "en:latvia", "0,5 l", "43", "0.5", "0", "3.6", "5.2"],
+            ["3017620422003", "Nutella", "Ferrero", "en:spreads", "en:france", "400 g", "539", "6.3", "30.9", "57.5", ""],
+            ["1234567890123", "Piemins par en:latvia tekstā", "X", "", "en:estonia", "", "100", "", "", "", ""],
+        ]
+        with tempfile.NamedTemporaryFile(suffix=".csv.gz", delete=False) as f:
+            with gzip.open(f, "wt", encoding="utf-8") as gz:
+                gz.write("\t".join(kolonnas) + "\n")
+                for r in rindas:
+                    gz.write("\t".join(r) + "\n")
+        call_command("importet_produktus", "--csv-fails", f.name, stdout=mock.MagicMock())
+        db = get_db()
+        self.assertEqual(db.produkti.count_documents({"avots": "openfoodfacts"}), 2)
+        self.assertEqual(db.produkti.find_one({"svitrkods": "4750142000011"})["kategorija"], "Alkohols")
