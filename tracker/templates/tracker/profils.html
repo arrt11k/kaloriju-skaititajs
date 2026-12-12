@@ -1,0 +1,53 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block virsraksts %}Profils - Kaloriju skaitītājs{% endblock %}
+{% block saturs %}
+<div data-profila-lapa>
+  <section class="lapas-galva">
+    <div>
+      <h1>Profils</h1>
+      <p class="apaksvirsraksts">Dati tiek izmantoti sadedzināto kaloriju un dienas mērķa aprēķinam</p>
+    </div>
+  </section>
+
+  <div class="divas-kolonnas">
+    <section class="kartite">
+      <h2>Mani dati</h2>
+      <form class="forma forma--rezgis" data-profila-forma>
+        <label class="lauks"><span>Svars (kg)</span><input name="svars" type="number" min="30" max="250" step="0.1" required></label>
+        <label class="lauks"><span>Augums (cm)</span><input name="augums" type="number" min="120" max="230" required></label>
+        <label class="lauks"><span>Vecums</span><input name="vecums" type="number" min="12" max="100" required></label>
+        <fieldset class="lauks radio-grupa">
+          <legend>Dzimums</legend>
+          <label><input type="radio" name="dzimums" value="v"> Vīrietis</label>
+          <label><input type="radio" name="dzimums" value="s"> Sieviete</label>
+        </fieldset>
+        <label class="lauks lauks--plats"><span>Fiziskās aktivitātes līmenis</span>
+          <select name="limenis">
+            {% for kods, nosaukums in limeni.items %}<option value="{{ kods }}">{{ nosaukums }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="lauks lauks--plats"><span>Dienas kaloriju mērķis (kcal)</span>
+          <input name="dienas_merkis" type="range" min="1200" max="4000" step="50" data-merka-slidnis>
+          <output class="slidna-vertiba" data-merka-vertiba>0 kcal</output>
+        </label>
+        <button type="submit" class="poga">Saglabāt</button>
+      </form>
+    </section>
+
+    <section class="kartite ieteikums">
+      <h2>Ieteicamais mērķis</h2>
+      <p>Aprēķināts pēc Mifflina–Sent Žeora formulas, ņemot vērā aktivitātes līmeni. Mainās uzreiz, kad tiek mainīti dati.</p>
+      <div class="ieteikums__skaitlis"><strong data-ieteicamais>0</strong> kcal dienā</div>
+      <div class="ieteikums__varianti">
+        <div><span>Svara samazināšanai</span><strong data-ieteicamais-mazak>0</strong></div>
+        <div><span>Svara uzturēšanai</span><strong data-ieteicamais-uzturet>0</strong></div>
+        <div><span>Svara palielināšanai</span><strong data-ieteicamais-vairak>0</strong></div>
+      </div>
+      <button type="button" class="poga poga--sekundara" data-izmantot-ieteikto>Izmantot ieteikto mērķi</button>
+      <p class="ieteikums__kmi">Ķermeņa masas indekss: <strong data-kmi>–</strong> <span class="birka" data-kmi-birka></span></p>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block skripti %}<script src="{% static 'tracker/js/profils.js' %}"></script>{% endblock %}

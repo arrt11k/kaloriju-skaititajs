@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block virsraksts %}Pieslēgšanās - Kaloriju skaitītājs{% endblock %}
+{% block galvenas_klase %}saturs--centrets{% endblock %}
+{% block saturs %}
+<section class="kartite autentifikacija">
+  <img class="autentifikacija__logo" src="{% static 'tracker/img/logo.svg' %}" alt="" width="56" height="56">
+  <h1>Kaloriju skaitītājs</h1>
+  <p class="apaksvirsraksts">Seko līdzi uzņemtajām un sadedzinātajām kalorijām</p>
+  <form method="post" class="forma" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="kluda-bloks">Nepareizs lietotājvārds vai parole.</div>{% endif %}
+    {% for lauks in form %}
+    <label class="lauks">
+      <span>{{ lauks.label }}</span>
+      {{ lauks }}
+    </label>
+    {% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="poga poga--pilna">Pieslēgties</button>
+  </form>
+  <p class="autentifikacija__saite">Nav konta? <a href="{% url 'registreties' %}">Reģistrēties</a></p>
+</section>
+{% endblock %}

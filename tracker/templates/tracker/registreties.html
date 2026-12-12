@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block virsraksts %}Reģistrācija - Kaloriju skaitītājs{% endblock %}
+{% block galvenas_klase %}saturs--centrets{% endblock %}
+{% block saturs %}
+<section class="kartite autentifikacija">
+  <img class="autentifikacija__logo" src="{% static 'tracker/img/logo.svg' %}" alt="" width="56" height="56">
+  <h1>Jauns konts</h1>
+  <p class="apaksvirsraksts">Izveido kontu, lai saglabātu savus datus</p>
+  <form method="post" class="forma" novalidate data-registracija>
+    {% csrf_token %}
+    {% for lauks in forma %}
+    <label class="lauks{% if lauks.errors %} lauks--kluda{% endif %}">
+      <span>{{ lauks.label }}</span>
+      {{ lauks }}
+      {% if lauks.name == "password1" %}<span class="paroles-stiprums" data-paroles-stiprums><i></i></span>{% endif %}
+      {% for k in lauks.errors %}<small class="kluda">{{ k }}</small>{% empty %}{% if lauks.help_text %}<small>{{ lauks.help_text }}</small>{% endif %}{% endfor %}
+    </label>
+    {% endfor %}
+    <button type="submit" class="poga poga--pilna">Izveidot kontu</button>
+  </form>
+  <p class="autentifikacija__saite">Jau ir konts? <a href="{% url 'pieslegties' %}">Pieslēgties</a></p>
+</section>
+{% endblock %}

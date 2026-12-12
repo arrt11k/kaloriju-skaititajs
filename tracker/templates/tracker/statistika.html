@@ -1,0 +1,48 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block virsraksts %}Statistika - Kaloriju skaitītājs{% endblock %}
+{% block saturs %}
+<div data-statistikas-lapa>
+  <section class="lapas-galva">
+    <div>
+      <h1>Statistika</h1>
+      <p class="apaksvirsraksts" data-periods>&nbsp;</p>
+    </div>
+    <div class="sledzis" role="group" aria-label="Periods" data-perioda-sledzis>
+      <button type="button" class="aktivs" data-dienas="7">7 dienas</button>
+      <button type="button" data-dienas="14">14 dienas</button>
+      <button type="button" data-dienas="30">30 dienas</button>
+    </div>
+  </section>
+
+  <section class="raditaji raditaji--3">
+    <div class="kartite raditajs"><span class="raditajs__nosaukums">Vidēji uzņemts dienā</span><strong data-skaitlis="videji">0</strong><small>kcal</small></div>
+    <div class="kartite raditajs raditajs--sadedzinats"><span class="raditajs__nosaukums">Sadedzināts kopā</span><strong data-skaitlis="sadedzinats">0</strong><small>kcal</small></div>
+    <div class="kartite raditajs"><span class="raditajs__nosaukums">Dienas mērķī</span><strong data-skaitlis="merki">0</strong><small data-merku-teksts>no 0 dienām</small></div>
+  </section>
+
+  <section class="kartite">
+    <h2>Uzņemtās kalorijas pa dienām</h2>
+    <div class="diagramma" data-diagramma>
+      <div class="diagramma__merkis" data-merka-linija><span>mērķis</span></div>
+      <div class="diagramma__stabini" data-stabini></div>
+      <div class="diagramma__padoms" data-padoms hidden></div>
+    </div>
+  </section>
+
+  <div class="divas-kolonnas">
+    <section class="kartite">
+      <h2>Kalorijas pa ēdienreizēm</h2>
+      <div class="virtulis-bloks">
+        <div class="virtulis" data-virtulis><span data-virtula-centrs>0</span></div>
+        <ul class="lejenda" data-lejenda></ul>
+      </div>
+    </section>
+    <section class="kartite">
+      <h2>Kaloriju ziņā lielākie produkti</h2>
+      <ol class="top-saraksts" data-top></ol>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block skripti %}<script src="{% static 'tracker/js/statistika.js' %}"></script>{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block virsraksts %}Produkti - Kaloriju skaitītājs{% endblock %}
+{% block saturs %}
+<div data-produktu-lapa data-admins="{{ user.is_staff|yesno:'1,0' }}">
+  <section class="lapas-galva">
+    <div>
+      <h1>Produktu katalogs</h1>
+      <p class="apaksvirsraksts"><span data-produktu-skaits>0</span> produkti &middot; uzturvērtība uz 100 g</p>
+    </div>
+    <input class="meklesanas-lauks" type="search" placeholder="Meklēt produktu…" data-katalogs-meklet aria-label="Meklēt produktu">
+  </section>
+
+  <div class="cipsi" data-kategorijas></div>
+
+  {% if user.is_staff %}
+  <details class="kartite izverama">
+    <summary>Pievienot jaunu produktu (administrators)</summary>
+    <form class="forma forma--rinda" data-produkta-forma>
+      <label class="lauks lauks--plats"><span>Nosaukums</span><input name="nosaukums" required maxlength="80"></label>
+      <label class="lauks"><span>Kategorija</span><input name="kategorija" list="kategoriju-saraksts" required maxlength="40"></label>
+      <datalist id="kategoriju-saraksts" data-kategoriju-datalist></datalist>
+      <label class="lauks"><span>kcal</span><input name="kcal_100g" type="number" min="0" max="900" required></label>
+      <label class="lauks"><span>Olbaltumvielas (g)</span><input name="olbaltumvielas" type="number" min="0" max="100" step="0.1" value="0"></label>
+      <label class="lauks"><span>Tauki (g)</span><input name="tauki" type="number" min="0" max="100" step="0.1" value="0"></label>
+      <label class="lauks"><span>Ogļhidrāti (g)</span><input name="oglhidrati" type="number" min="0" max="100" step="0.1" value="0"></label>
+      <button type="submit" class="poga">Saglabāt</button>
+    </form>
+  </details>
+  {% endif %}
+
+  <section class="kartite tabulas-kartite">
+    <table class="tabula">
+      <thead>
+        <tr>
+          <th><button type="button" data-kartot="nosaukums">Produkts</button></th>
+          <th>Kategorija</th>
+          <th class="skaitlis"><button type="button" data-kartot="kcal_100g">kcal</button></th>
+          <th class="skaitlis"><button type="button" data-kartot="olbaltumvielas">Olb.</button></th>
+          <th class="skaitlis"><button type="button" data-kartot="tauki">Tauki</button></th>
+          <th class="skaitlis"><button type="button" data-kartot="oglhidrati">Ogļh.</button></th>
+          {% if user.is_staff %}<th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody data-produktu-tabula></tbody>
+    </table>
+    <p class="tukss" data-nav-rezultatu hidden>Neviens produkts neatbilst meklēšanai.</p>
+  </section>
+</div>
+{% endblock %}
+{% block skripti %}<script src="{% static 'tracker/js/produkti.js' %}"></script>{% endblock %}

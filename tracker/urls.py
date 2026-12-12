@@ -1,14 +1,23 @@
+from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
+from .forms import PieteiksanasForma
 
 urlpatterns = [
-    path("", views.index, name="index"),
-    path("vesture/", views.vesture, name="vesture"),
-    path("ediens/pievienot/", views.pievienot_ediens, name="pievienot_ediens"),
-    path("ediens/<int:pk>/dzest/", views.dzest_ediens, name="dzest_ediens"),
-    path("aktivitate/pievienot/", views.pievienot_aktivitate, name="pievienot_aktivitate"),
-    path("aktivitate/<int:pk>/dzest/", views.dzest_aktivitate, name="dzest_aktivitate"),
-    path("produkts/pievienot/", views.pievienot_produkts, name="pievienot_produkts"),
-    path("profils/", views.saglabat_profils, name="saglabat_profils"),
+    path("", views.diena, name="diena"),
+    path("statistika/", views.statistika, name="statistika"),
+    path("produkti/", views.produkti, name="produkti"),
+    path("profils/", views.profils, name="profils"),
+    path(
+        "pieslegties/",
+        auth_views.LoginView.as_view(
+            template_name="tracker/pieslegties.html",
+            authentication_form=PieteiksanasForma,
+            redirect_authenticated_user=True,
+        ),
+        name="pieslegties",
+    ),
+    path("iziet/", auth_views.LogoutView.as_view(), name="iziet"),
+    path("registreties/", views.registreties, name="registreties"),
 ]

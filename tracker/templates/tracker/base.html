@@ -1,30 +1,58 @@
 {% load static %}<!DOCTYPE html>
-<html lang="lv">
+<html lang="lv" data-tema="gaisa">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Kaloriju skaititajs{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'tracker/style.css' %}">
+  <meta name="description" content="Kaloriju skaitītājs - uzņemto un sadedzināto kaloriju uzskaite">
+  <title>{% block virsraksts %}Kaloriju skaitītājs{% endblock %}</title>
+  <link rel="icon" href="{% static 'tracker/img/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'tracker/css/main.css' %}">
+  <script>
+    /* Tēmu uzstāda pirms lapas atveidošanas, lai nebūtu "mirgošanas" */
+    try { const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
+  </script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="logo" href="{% url 'index' %}">Kaloriju<span>skaititajs</span></a>
-    <nav>
-      <a href="{% url 'index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">Diena</a>
-      <a href="{% url 'vesture' %}" class="{% if request.resolver_match.url_name == 'vesture' %}active{% endif %}">7 dienas</a>
+  {% if user.is_authenticated %}
+  <header class="navjosla">
+    <a class="navjosla__logo" href="{% url 'diena' %}">
+      <img src="{% static 'tracker/img/logo.svg' %}" alt="" width="32" height="32">
+      <span>Kaloriju skaitītājs</span>
+    </a>
+    <button class="navjosla__burgers" type="button" aria-label="Atvērt izvēlni" aria-expanded="false" data-izvelne-poga>
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="navjosla__izvelne" data-izvelne>
+      <a href="{% url 'diena' %}" class="{% if aktiva == 'diena' %}aktivs{% endif %}">Diena</a>
+      <a href="{% url 'statistika' %}" class="{% if aktiva == 'statistika' %}aktivs{% endif %}">Statistika</a>
+      <a href="{% url 'produkti' %}" class="{% if aktiva == 'produkti' %}aktivs{% endif %}">Produkti</a>
+      <a href="{% url 'profils' %}" class="{% if aktiva == 'profils' %}aktivs{% endif %}">Profils</a>
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administrēšana</a>{% endif %}
+      <button type="button" class="tema-poga" data-tema-poga aria-label="Pārslēgt tēmu" title="Pārslēgt gaišo/tumšo tēmu">
+        <svg class="ikona-saule" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        <svg class="ikona-meness" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <form method="post" action="{% url 'iziet' %}" class="iziet-forma">
+        {% csrf_token %}
+        <button type="submit" class="poga poga--maza poga--kontura">Iziet ({{ user.username }})</button>
+      </form>
     </nav>
   </header>
-
-  {% if messages %}
-  <div class="messages">
-    {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
-  </div>
   {% endif %}
 
-  <main>{% block content %}{% endblock %}</main>
+  <main class="saturs {% block galvenas_klase %}{% endblock %}">
+    {% block saturs %}{% endblock %}
+  </main>
 
-  <footer>Kaloriju skaititajs &middot; Django projekts</footer>
-  <script src="{% static 'tracker/app.js' %}"></script>
-  {% block scripts %}{% endblock %}
+  <footer class="kajene">
+    Kaloriju skaitītājs &middot; Kursa darbs &laquo;Web programmēšana&raquo; &middot; TSI, 2026
+  </footer>
+
+  <div class="pazinojumi" aria-live="polite" data-pazinojumi>
+    {% for m in messages %}<div class="pazinojums pazinojums--{{ m.tags }}" data-servera-pazinojums>{{ m }}</div>{% endfor %}
+  </div>
+
+  <script src="{% static 'tracker/js/app.js' %}"></script>
+  {% block skripti %}{% endblock %}
 </body>
 </html>

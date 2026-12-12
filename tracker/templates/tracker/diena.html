@@ -1,0 +1,100 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block virsraksts %}Diena - Kaloriju skaitītājs{% endblock %}
+{% block saturs %}
+<div data-diena-lapa data-sodien="{{ sodien }}">
+
+  <section class="datuma-josla">
+    <button type="button" class="poga poga--ikona" data-diena-nobide="-1" aria-label="Iepriekšējā diena">&#8249;</button>
+    <div class="datuma-josla__centrs">
+      <h1 data-datuma-virsraksts>Šodien</h1>
+      <input type="date" data-datuma-ievade aria-label="Izvēlēties datumu">
+    </div>
+    <button type="button" class="poga poga--ikona" data-diena-nobide="1" aria-label="Nākamā diena">&#8250;</button>
+    <button type="button" class="poga poga--maza poga--kontura" data-uz-sodienu hidden>Uz šodienu</button>
+  </section>
+
+  <section class="kopsavilkums">
+    <div class="kartite gredzens-kartite">
+      <svg class="gredzens" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="gredzens__fons" cx="60" cy="60" r="52"/>
+        <circle class="gredzens__progress" cx="60" cy="60" r="52" data-gredzens/>
+      </svg>
+      <div class="gredzens__teksts">
+        <strong data-skaitlis="atlicis">0</strong>
+        <span data-atlicis-teksts>kcal atlicis</span>
+      </div>
+    </div>
+    <div class="raditaji">
+      <div class="kartite raditajs"><span class="raditajs__nosaukums">Dienas mērķis</span><strong data-skaitlis="merkis">0</strong><small>kcal</small></div>
+      <div class="kartite raditajs raditajs--uznemts"><span class="raditajs__nosaukums">Uzņemts</span><strong data-skaitlis="uznemts">0</strong><small>kcal</small></div>
+      <div class="kartite raditajs raditajs--sadedzinats"><span class="raditajs__nosaukums">Sadedzināts</span><strong data-skaitlis="sadedzinats">0</strong><small>kcal</small></div>
+      <div class="kartite makro">
+        <div class="makro__rinda"><span>Olbaltumvielas</span><span data-makro-teksts="olbaltumvielas">0 g</span></div>
+        <div class="makro__josla"><i class="makro--olb" data-makro="olbaltumvielas"></i></div>
+        <div class="makro__rinda"><span>Tauki</span><span data-makro-teksts="tauki">0 g</span></div>
+        <div class="makro__josla"><i class="makro--tauki" data-makro="tauki"></i></div>
+        <div class="makro__rinda"><span>Ogļhidrāti</span><span data-makro-teksts="oglhidrati">0 g</span></div>
+        <div class="makro__josla"><i class="makro--oglh" data-makro="oglhidrati"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divas-kolonnas">
+    <section class="kartite">
+      <h2>Pievienot ēdienu</h2>
+      <form class="forma forma--rinda" data-ediena-forma autocomplete="off">
+        <label class="lauks lauks--plats meklesana">
+          <span>Produkts</span>
+          <input type="search" placeholder="Sāc rakstīt, piem. „griķi”" data-produkta-meklesana required>
+          <input type="hidden" data-produkta-id>
+          <ul class="meklesana__rezultati" data-meklesanas-rezultati role="listbox" hidden></ul>
+        </label>
+        <label class="lauks">
+          <span>Daudzums (g)</span>
+          <input type="number" min="1" max="5000" step="1" value="100" data-grami required>
+        </label>
+        <label class="lauks">
+          <span>Ēdienreize</span>
+          <select data-edienreize>
+            {% for kods, nosaukums in edienreizes.items %}<option value="{{ kods }}">{{ nosaukums }}</option>{% endfor %}
+          </select>
+        </label>
+        <div class="prieksskatijums" data-ediena-prieksskatijums>Izvēlies produktu, lai redzētu kalorijas</div>
+        <button type="submit" class="poga">Pievienot</button>
+      </form>
+    </section>
+
+    <section class="kartite">
+      <h2>Pievienot aktivitāti</h2>
+      <form class="forma forma--rinda" data-aktivitates-forma>
+        <label class="lauks lauks--plats">
+          <span>Aktivitāte</span>
+          <select data-aktivitates-veids>
+            {% for kods, nosaukums in aktivitates.items %}<option value="{{ kods }}">{{ nosaukums }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="lauks">
+          <span>Ilgums (min)</span>
+          <input type="number" min="1" max="600" value="30" data-minutes required>
+        </label>
+        <div class="prieksskatijums" data-aktivitates-prieksskatijums>&nbsp;</div>
+        <button type="submit" class="poga poga--sekundara">Pievienot</button>
+      </form>
+
+      <div class="udens">
+        <h3>Ūdens <small data-udens-teksts>0 / 8 glāzes</small></h3>
+        <div class="udens__glazes" data-udens></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="edienreizes" data-edienreizes></section>
+
+  <section class="kartite">
+    <h2>Aktivitātes</h2>
+    <ul class="ierakstu-saraksts" data-aktivitasu-saraksts></ul>
+  </section>
+</div>
+{% endblock %}
+{% block skripti %}<script src="{% static 'tracker/js/diena.js' %}"></script>{% endblock %}
