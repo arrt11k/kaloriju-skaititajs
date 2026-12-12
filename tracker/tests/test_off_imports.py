@@ -92,3 +92,26 @@ class ImportaTesti(SimpleTestCase):
         db = get_db()
         self.assertEqual(db.produkti.count_documents({"avots": "openfoodfacts"}), 2)
         self.assertEqual(db.produkti.find_one({"svitrkods": "4750142000011"})["kategorija"], "Alkohols")
+
+
+class NosaukumuTirisanasTesti(SimpleTestCase):
+    def test_html_simboli_un_pedinas(self):
+        from tracker.off_imports import pilns_nosaukums
+        self.assertEqual(pilns_nosaukums("&quot;Gotiņa&quot; Konfektes Saldējums", "Mājas"), "Gotiņa Konfektes Saldējums (Mājas)")
+        self.assertEqual(pilns_nosaukums("&amp;quot;Schüttelbrot&amp;quot; cepumi", ""), "Schüttelbrot cepumi")
+        self.assertEqual(pilns_nosaukums("';Latvijas graudu maize'; kliju", "Latvijas maiznieks"), "Latvijas graudu maize kliju (Latvijas maiznieks)")
+
+    def test_artikuli_un_lielie_burti(self):
+        from tracker.off_imports import notirit_nosaukumu
+        self.assertEqual(notirit_nosaukumu("098230 TUC Original"), "TUC Original")
+        self.assertEqual(notirit_nosaukumu("03.08.27 EX"), "")
+        self.assertEqual(notirit_nosaukumu("+ imunitetas kiwi"), "Imunitetas kiwi")
+        self.assertEqual(notirit_nosaukumu("PIENS 2,5%"), "Piens 2,5%")
+        self.assertEqual(notirit_nosaukumu("1.5% piens"), "1.5% piens")
+        self.assertEqual(notirit_nosaukumu("McDonald's burger"), "McDonald's burger")
+
+    def test_cipsi_ir_uzkodas(self):
+        p = parveidot({"code": "5053990101597", "product_name": "Sour Cream Chips", "brands": "Pringles",
+                       "categories_tags": ["en:cereals-and-potatoes", "en:salty-snacks"],
+                       "nutriments": {"energy-kcal_100g": 517}})
+        self.assertEqual(p["kategorija"], "Saldumi un uzkodas")

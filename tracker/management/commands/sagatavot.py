@@ -13,6 +13,7 @@ from django.utils import timezone
 from tracker.mongo import get_db, izveidot_indeksus
 from pymongo import UpdateOne
 
+from tracker.off_imports import pilns_nosaukums
 from tracker.produkti_sakuma import ALKOHOLA_PROC, PRODUKTI, SKIDRUMI, bez_diakritikas, vieniba
 
 
@@ -56,6 +57,22 @@ class Command(BaseCommand):
         if trukst:
             db.produkti.bulk_write(trukst, ordered=False)
             self.stdout.write(f"Meklēšanas lauks papildināts {len(trukst)} produktiem")
+
+        # Open Food Facts produktu nosaukumu sakārtošana (&quot;, pēdiņas, artikulu numuri u. c.)
+        labojumi = []
+        for p in db.produkti.find({"avots": "openfoodfacts"}, {"nosaukums": 1, "zimols": 1}):
+            vecais, zimols = p.get("nosaukums") or "", p.get("zimols") or ""
+            bez_zimola = vecais
+            if zimols and vecais.endswith(f"({zimols})"):
+                bez_zimola = vecais[: -len(zimols) - 2]
+            jaunais = pilns_nosaukums(bez_zimola, zimols)
+            if jaunais and jaunais != vecais:
+                labojumi.append(UpdateOne({"_id": p["_id"]}, {"$set": {
+                    "nosaukums": jaunais, "nosaukums_mazie": jaunais.lower(), "nosaukums_bez": bez_diakritikas(jaunais),
+                }}))
+        if labojumi:
+            db.produkti.bulk_write(labojumi, ordered=False)
+            self.stdout.write(f"Sakārtoti {len(labojumi)} produktu nosaukumi")
 
         vards = os.getenv("DJANGO_SUPERUSER_USERNAME")
         parole = os.getenv("DJANGO_SUPERUSER_PASSWORD")

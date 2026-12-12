@@ -6,6 +6,9 @@ Dati ir pieejami ar Open Database License (ODbL). Šajā modulī ir tikai datu p
 lai to varētu pārbaudīt testos bez interneta; lejupielādi veic komanda importet_produktus.
 """
 
+import html
+import re
+
 from .produkti_sakuma import bez_diakritikas
 
 OFF_SEARCH_URL = "https://world.openfoodfacts.org/api/v2/search"
@@ -24,15 +27,62 @@ KATEGORIJU_KARTE = [
     (("en:dairies", "en:milks", "en:cheeses", "en:yogurts", "en:eggs", "en:butters", "en:creams"), "Piena produkti un olas"),
     (("en:meats", "en:sausages", "en:hams", "en:poultries", "en:fishes", "en:seafood", "en:fish-and-meat-and-eggs"), "Gaļa un zivis"),
     (("en:breads", "en:crispbreads"), "Maize"),
+    (("en:sweets", "en:snacks", "en:chocolates", "en:biscuits", "en:confectioneries", "en:desserts", "en:ice-creams", "en:sweet-snacks", "en:salty-snacks"), "Saldumi un uzkodas"),
     (("en:cereals-and-potatoes", "en:cereals-and-their-products", "en:pastas", "en:rices", "en:breakfast-cereals", "en:legumes", "en:flours"), "Graudaugi"),
     (("en:frozen-foods", "en:meals", "en:pizzas", "en:dumplings", "en:prepared-meals"), "Pusfabrikāti"),
     (("en:vegetables", "en:vegetables-based-foods", "en:potatoes", "en:mushrooms"), "Dārzeņi"),
     (("en:fruits", "en:fruits-based-foods", "en:berries", "en:dried-fruits"), "Augļi un ogas"),
     (("en:nuts", "en:seeds", "en:nuts-and-their-products"), "Rieksti un sēklas"),
     (("en:fats", "en:vegetable-oils", "en:sauces", "en:condiments", "en:mayonnaises", "en:ketchup"), "Eļļas un mērces"),
-    (("en:sweets", "en:snacks", "en:chocolates", "en:biscuits", "en:confectioneries", "en:desserts", "en:ice-creams", "en:sweet-snacks", "en:salty-snacks"), "Saldumi un uzkodas"),
 ]
 NOKLUSETA_KATEGORIJA = "Veikalu produkti"
+
+
+_PEDINAS = "\"'„“”«»‘’`´"
+_PEDINAS_RE = re.compile(r"(?<![^\W\d_])[" + re.escape(_PEDINAS) + r"]+;?|[" + re.escape(_PEDINAS) + r"]+;?(?![^\W\d_])")
+_SAKUMA_KODS_RE = re.compile(r"^(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*(?:EX\b)?|\d{5,}(?=\s))\s*", re.IGNORECASE)
+
+
+def notirit_nosaukumu(teksts):
+    """
+    Sakārto Open Food Facts nosaukumu: atkodē HTML simbolus (&quot; u. c.), noņem pēdiņas,
+    artikulu numurus un datumus nosaukuma sākumā, liekas atstarpes un pieturzīmes,
+    un sāk nosaukumu ar lielo burtu. Vārdos esošie apostrofi (piem., McDonald's) paliek.
+    """
+    if not teksts:
+        return ""
+    t = str(teksts)
+    for _ in range(3):  # arī divreiz kodēti simboli, piem., &amp;quot;
+        jauns = html.unescape(t)
+        if jauns == t:
+            break
+        t = jauns
+    t = _PEDINAS_RE.sub(" ", t)
+    t = " ".join(t.split())
+    t = _SAKUMA_KODS_RE.sub("", t)
+    t = re.sub(r"^[\s+*.,;:/|_\-]+", "", t)
+    t = re.sub(r"[\s,;:/|_\-]+$", "", t)
+    t = re.sub(r"\s+([,.;:)])", r"\1", t)
+    t = re.sub(r"\(\s+", "(", t)
+    t = re.sub(r"\(\s*\)", "", t)
+    t = " ".join(t.split())
+    burti = [c for c in t if c.isalpha()]
+    if len(burti) > 4 and all(c.isupper() for c in burti):
+        t = t.lower()  # VISS AR LIELAJIEM -> parasts teksts
+    if t and t[0].islower():
+        t = t[0].upper() + t[1:]
+    return t
+
+
+def pilns_nosaukums(nosaukums, zimols):
+    """Notīrīts nosaukums ar zīmolu iekavās (ja zīmols vēl nav nosaukumā), ne garāks par 80 simboliem."""
+    nosaukums = notirit_nosaukumu(nosaukums)
+    zimols = notirit_nosaukumu(zimols)
+    if zimols and zimols.lower() not in nosaukums.lower():
+        nosaukums = f"{nosaukums} ({zimols})" if nosaukums else zimols
+    if len(nosaukums) > 80:
+        nosaukums = nosaukums[:80].rsplit(" ", 1)[0].rstrip(" ,;-(")
+    return nosaukums
 
 
 def _skaitlis(vertiba):
@@ -61,7 +111,7 @@ def _vieniba(p):
 def parveidot(p):
     """Open Food Facts produkts -> mūsu produkta dokuments, vai None, ja datu nepietiek."""
     kods = str(p.get("code") or "").strip()
-    nosaukums = (p.get("product_name_lv") or p.get("product_name") or p.get("product_name_en") or "").strip()
+    nosaukums = notirit_nosaukumu(p.get("product_name_lv") or p.get("product_name") or p.get("product_name_en"))
     n = p.get("nutriments") or {}
     kcal = _skaitlis(n.get("energy-kcal_100g"))
     if kcal is None and _skaitlis(n.get("energy_100g")) is not None:
@@ -69,9 +119,8 @@ def parveidot(p):
     if not kods.isdigit() or len(nosaukums) < 2 or kcal is None or kcal > 900:
         return None
 
-    zimols = (p.get("brands") or "").split(",")[0].strip()
-    pilns = nosaukums if not zimols or zimols.lower() in nosaukums.lower() else f"{nosaukums} ({zimols})"
-    pilns = " ".join(pilns.split())[:80]
+    zimols = notirit_nosaukumu((p.get("brands") or "").split(",")[0])
+    pilns = pilns_nosaukums(nosaukums, zimols)
 
     def makro(atslega):
         x = _skaitlis(n.get(atslega))
