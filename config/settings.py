@@ -28,12 +28,15 @@ if not SECRET_KEY:
         SECRET_KEY = "dev-tikai-lokalai-izstradei-nomainit"
     else:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY nav norādīts vides mainīgajos (.env)")
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost,.vercel.app").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "https://*.vercel.app").split(",") if o.strip()]
+# Mitināšanā (Vercel) HTTPS beidzas pie starpniekservera
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
+    "config.apps.MongoAdminConfig",
+    "config.apps.MongoAuthConfig",
+    "config.apps.MongoContentTypesConfig",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
@@ -70,18 +73,25 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Relāciju datubāze tiek izmantota tikai Django iebūvētajām tabulām
-# (lietotāji, sesijas, administrēšana). Visi lietotnes dati glabājas MongoDB.
+# MongoDB (NoSQL) - vienīgā datubāze. Tajā glabājas gan lietotnes dati (dienas, produkti, profili),
+# gan Django lietotāji, sesijas un administrēšana (oficiālais dzinējs django-mongodb-backend).
+MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017")
+MONGODB_DB = os.getenv("MONGODB_DB", "kaloriju_skaititajs")
+
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django_mongodb_backend",
+        "HOST": MONGODB_URI,
+        "NAME": MONGODB_DB,
     }
 }
 
-# MongoDB (NoSQL) - lietotnes galvenā datubāze
-MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017")
-MONGODB_DB = os.getenv("MONGODB_DB", "kaloriju_skaititajs")
+# Iebūvēto lietotņu migrācijas ar ObjectId atslēgām
+MIGRATION_MODULES = {
+    "admin": "mongo_migrations.admin",
+    "auth": "mongo_migrations.auth",
+    "contenttypes": "mongo_migrations.contenttypes",
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -98,7 +108,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 
 LOGIN_URL = "pieslegties"
 LOGIN_REDIRECT_URL = "diena"
